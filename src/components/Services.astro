@@ -1,0 +1,84 @@
+---
+// Bento grid of dark service cards, each with its own slow-moving glow.
+import site from '../content/site.json';
+import Icon from './Icon.astro';
+import Tagline from './Tagline.astro';
+import icons from '../content/icons.json';
+
+const { services } = site;
+const sec = site.sections[5];
+// A tag gets its brand mark when icons.json has one (e.g. "Android Studio" → androidstudio).
+const iconFor = (t: string) => { const k = t.toLowerCase().replace(/[^a-z0-9]/g, ''); return k in icons ? (k as keyof typeof icons) : null; };
+---
+<section class="section services" id={sec.id} aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="section-head">
+      <Tagline text={sec.name} />
+      <h2 id="services-title" class="h2" data-split="lines">{services.h2}</h2>
+    </div>
+
+    <ol class="bento">
+      {services.items.map((s, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        return (
+          <li class={`card card--dark service service--${i < 2 ? 'wide' : 'third'}`} data-reveal="fade" data-delay={String((i % 3) * 0.08)}>
+            <span class={`service-glow g${i}`} aria-hidden="true"></span>
+            <div class="service-inner">
+              <p class="tagline"><span class="tagline-mark" aria-hidden="true"></span>{n}</p>
+              <h3 class="h3">{s.title}</h3>
+              <p class="body service-desc">{s.description}</p>
+              <ul class="tags" aria-label="Tools">{s.tools.map((t) => <li class="tag">{t}</li>)}</ul>
+              <a class="btn service-btn" href={`#build-${String(s.example).padStart(2, '0')}`}>
+                <span class="btn-label">See an example</span>
+                <span class="btn-arrow" aria-hidden="true"><Icon name="chevron-right" size={16} /></span>
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+
+    <div class="stack" data-reveal="fade">
+      <p class="tagline"><span class="tagline-mark" aria-hidden="true"></span>Stack / daily drivers</p>
+      <ul class="tags">{services.stack.map((t) => { const ic = iconFor(t); return <li class="tag stack-tag">{ic && <Icon name={ic} size={13} />}{t}</li>; })}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; gap: 16px; }
+  .service { min-height: 420px; display: flex; }
+  .service-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; padding: 24px; width: 100%; }
+  .service .h3 { margin-top: auto; }
+  .service-desc { max-width: 40ch; }
+  .service-btn { align-self: flex-start; margin-top: 8px; }
+  .service-btn .btn-label { background: rgba(253, 249, 243, 0.08); }
+
+  /* Each card's glow drifts slowly; position varies per card. */
+  .service-glow {
+    position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; filter: blur(40px); opacity: 0.85;
+    background: radial-gradient(circle, rgba(217, 78, 31, 0.95), rgba(122, 42, 16, 0.4) 45%, transparent 70%);
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .g0 { right: -15%; top: -25%; }
+  .g1 { left: 35%; bottom: -40%; animation-delay: -4s; }
+  .g2 { right: -30%; bottom: -30%; animation-delay: -7s; }
+  .g3 { left: -25%; top: -30%; animation-delay: -2s; }
+  .g4 { right: -20%; top: 10%; animation-delay: -9s; }
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-8%, 6%) scale(1.12); }
+    100% { transform: translate(6%, -4%) scale(0.95); }
+  }
+
+  .stack { display: grid; gap: 16px; margin-top: 64px; }
+  .stack-tag :global(.icon) { color: var(--text); }
+
+  @media (min-width: 900px) {
+    .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); }
+    .service--wide { grid-column: span 3; min-height: 480px; }
+    .service--third { grid-column: span 2; }
+    .service-inner { padding: 40px; }
+    .stack { grid-template-columns: 260px 1fr; align-items: start; }
+  }
+</style>

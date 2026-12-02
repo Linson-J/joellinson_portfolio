@@ -1,0 +1,22 @@
+---
+// Inline SVG icon from the local src/content/icons.json (no icon font, no CDN).
+import icons from '../content/icons.json';
+
+interface Props { name: keyof typeof icons; size?: number; class?: string; label?: string; }
+const { name, size = 16, class: cls = '', label } = Astro.props;
+const icon = (icons as Record<string, { viewBox: string; type: string; d: string; rule?: string }>)[name];
+if (!icon) throw new Error(`Unknown icon "${String(name)}" — add it in scripts/make-icons.mjs`);
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+<svg
+  class:list={['icon', cls]}
+  width={size}
+  height={size}
+  viewBox={icon.viewBox}
+  focusable="false"
+  {...a11y}
+>
+  {icon.type === 'stroke'
+    ? <path d={icon.d} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    : <path d={icon.d} fill="currentColor" fill-rule={icon.rule ?? 'nonzero'} />}
+</svg>

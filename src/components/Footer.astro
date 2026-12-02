@@ -1,0 +1,85 @@
+---
+import site from '../content/site.json';
+import Icon from './Icon.astro';
+import Glow from './Glow.astro';
+const { footer, identity: id } = site;
+const now = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date());
+const resolve = (href: string) => (href === 'github' ? id.github : href === 'linkedin' ? id.linkedin : href);
+---
+<footer class="footer is-dark">
+  <Glow variant="footer" intensity={0.8} />
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-pitch">
+        <p class="h3">Let's build something.</p>
+        <a class="btn" href="#contact" data-to-contact>
+          <span class="btn-label">Get in touch</span>
+          <span class="btn-arrow" aria-hidden="true"><Icon name="chevron-right" size={16} /></span>
+        </a>
+      </div>
+      {footer.columns.map((c) => (
+        <nav class="footer-col" aria-label={c.title}>
+          <p class="small footer-col-title">{c.title}</p>
+          <ul>
+            {c.links.map(([label, href]) => {
+              const ext = href === 'github' || href === 'linkedin';
+              return <li><a class="link" href={resolve(href)} {...(ext ? { rel: 'me noopener', target: '_blank' } : {})}>{label}</a></li>;
+            })}
+          </ul>
+        </nav>
+      ))}
+      <div class="footer-col">
+        <p class="small footer-col-title">Local time</p>
+        <p>Tamil Nadu · <time data-clock>{now}</time> IST</p>
+        <a class="link footer-top-link" href="#top" data-to-top>Back to top <Icon name="arrow-up" size={14} /></a>
+      </div>
+    </div>
+
+    <p class="footer-word" aria-hidden="true">{id.name}<span class="footer-word-dot"></span></p>
+
+    <div class="footer-bottom small">
+      <span>{footer.left}</span>
+      <span>{footer.middle}</span>
+      <span>© {footer.year}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { position: relative; overflow: hidden; }
+  .footer-inner { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 96px var(--pad) 24px; display: grid; gap: 48px; }
+  .footer-top { display: grid; gap: 40px; }
+  .footer-pitch { display: grid; gap: 20px; justify-items: start; }
+  .footer-col { display: grid; gap: 12px; align-content: start; font-size: 15px; }
+  .footer-col ul { display: grid; gap: 8px; }
+  .footer-col-title { color: var(--on-dark-2); }
+  .footer-top-link { margin-top: 8px; justify-self: start; }
+
+  .footer-word {
+    position: relative; font-family: var(--sans); font-weight: 500; color: var(--primary);
+    font-size: clamp(64px, 17vw, 300px); line-height: 0.85; letter-spacing: -0.055em; white-space: nowrap;
+  }
+  .footer-word-dot { display: inline-block; width: 0.09em; height: 0.09em; background: var(--primary); vertical-align: top; margin-top: 0.08em; margin-left: 0.04em; }
+
+  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line-dark); color: var(--on-dark-2); }
+
+  @media (min-width: 900px) {
+    .footer-inner { padding-top: 140px; }
+    .footer-top { grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--gutter); }
+  }
+</style>
+
+<script>
+  import { gsap, scrollToTarget, reduce } from '../scripts/scroll.js';
+  import { startClock } from '../scripts/clock.js';
+  startClock(document.querySelector('[data-clock]'));
+  document.querySelector('[data-to-top]')?.addEventListener('click', (e) => { e.preventDefault(); scrollToTarget(0); });
+  document.querySelector('[data-to-contact]')?.addEventListener('click', (e) => { e.preventDefault(); scrollToTarget('#contact'); });
+  // The wordmark rises into place as the footer comes into view.
+  if (!reduce) {
+    gsap.fromTo('.footer-word', { yPercent: 40, opacity: 0.3 }, {
+      yPercent: 0, opacity: 1, ease: 'none',
+      scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true },
+    });
+  }
+</script>

@@ -1,0 +1,69 @@
+---
+import Icon from './Icon.astro';
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#services', label: 'What I do' },
+  { href: '/#building', label: 'GitHub' },
+  { href: '/#about', label: 'About' },
+];
+---
+<header class="nav-wrap">
+  <div class="nav" data-nav>
+    <a href="/#top" class="nav-logo" aria-label="Linson J, back to top">LJ<span class="nav-dot" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Main">
+      {links.map((l) => <a href={l.href} class="nav-link">{l.label}</a>)}
+    </nav>
+    <div class="nav-right">
+      <a href="/#contact" class="nav-cta">Contact</a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="menu-index" data-menu-open aria-label="Open menu">
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav-wrap { position: fixed; top: 12px; left: 0; right: 0; z-index: 80; padding: 0 12px; pointer-events: none; }
+  .nav {
+    pointer-events: auto; margin: 0 auto; max-width: 904px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 7px 0 14px; border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text);
+    box-shadow: 0 1px 0 rgba(23, 23, 23, 0.04), 0 8px 24px -12px rgba(23, 23, 23, 0.25);
+    transition: transform 0.5s var(--ease-expo);
+  }
+  .nav.is-hidden { transform: translateY(-140%); }
+  .nav-logo { position: relative; font-weight: 500; font-size: 21px; letter-spacing: -0.04em; line-height: 1; padding-right: 8px; }
+  .nav-dot { position: absolute; right: 0; top: 0; width: 5px; height: 5px; background: var(--text); }
+  .nav-links { display: none; gap: 22px; font-size: 14px; }
+  .nav-link { position: relative; }
+  .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease-expo); }
+  .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav-right { display: flex; align-items: center; gap: 6px; }
+  .nav-cta {
+    display: inline-flex; align-items: center; height: 40px; padding: 0 22px; border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--on-dark);
+    background: radial-gradient(70% 120% at 85% 0%, rgba(217, 78, 31, 0.85), transparent 70%), var(--dark);
+    background-size: 100% 100%; transition: background-size 0.6s var(--ease-expo);
+  }
+  .nav-cta:hover { background-size: 160% 160%; }
+  .nav-menu { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); }
+  .nav-menu:hover { background: var(--bg-muted); }
+  @media (min-width: 900px) {
+    .nav-wrap { top: 20px; }
+    .nav { height: 54px; }
+    .nav-links { display: flex; }
+    .nav-menu { display: none; }
+  }
+</style>
+
+<script>
+  import { ScrollTrigger } from '../scripts/scroll.js';
+  // Hides while scrolling down, comes back on scroll up.
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  ScrollTrigger.create({
+    start: 200, end: 'max',
+    onUpdate: (self) => nav.classList.toggle('is-hidden', self.direction === 1 && self.scroll() > 200),
+    onLeaveBack: () => nav.classList.remove('is-hidden'),
+  });
+</script>

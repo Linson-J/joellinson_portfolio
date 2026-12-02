@@ -1,0 +1,405 @@
+{
+  "identity": {
+    "name": "Linson J",
+    "alternateName": "Joel",
+    "firstName": "Linson",
+    "lastName": "J",
+    "role": "Flutter Developer",
+    "region": "Tamil Nadu",
+    "country": "IN",
+    "email": "you@yourdomain.com",
+    "githubUser": "Linson-J",
+    "github": "https://github.com/Linson-J",
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "instagram": "",
+    "domain": "https://yourdomain.com",
+    "googleSiteVerification": ""
+  },
+  "seo": {
+    "title": "Linson J — Flutter Developer in Tamil Nadu",
+    "description": "Linson J is a Flutter developer from Tamil Nadu, India, building cross-platform mobile apps with Flutter, GetX and Firebase, backed by REST APIs and Laravel.",
+    "ogTitle": "Linson J — Flutter Developer",
+    "ogDescription": "I build mobile apps, end to end.",
+    "ogImageAlt": "Linson J, Flutter Developer",
+    "knowsAbout": [
+      "Flutter",
+      "Dart",
+      "GetX",
+      "Firebase",
+      "REST APIs",
+      "Laravel",
+      "PHP",
+      "MySQL",
+      "Mobile app development"
+    ]
+  },
+  "sections": [
+    {
+      "id": "top",
+      "num": "01",
+      "name": "Hello"
+    },
+    {
+      "id": "statement",
+      "num": "02",
+      "name": "Statement"
+    },
+    {
+      "id": "work",
+      "num": "03",
+      "name": "Selected builds"
+    },
+    {
+      "id": "manifesto",
+      "num": "04",
+      "name": "Manifesto"
+    },
+    {
+      "id": "building",
+      "num": "05",
+      "name": "Always building"
+    },
+    {
+      "id": "services",
+      "num": "06",
+      "name": "What I do"
+    },
+    {
+      "id": "about",
+      "num": "07",
+      "name": "About"
+    },
+    {
+      "id": "contact",
+      "num": "08",
+      "name": "Contact"
+    }
+  ],
+  "intro": [
+    "Hello.",
+    "I'm Linson.",
+    "I build apps.",
+    "Flutter × Dart.",
+    "Screen to server.",
+    "Let's go."
+  ],
+  "hero": {
+    "h1": "Linson J, Flutter developer in Tamil Nadu.",
+    "tags": [
+      "Mobile apps",
+      "Backend & APIs",
+      "UI to code"
+    ],
+    "tagline": "I build mobile apps with clean code, end to end.",
+    "portraitAlt": "Black and white portrait of Linson J, Flutter developer from Tamil Nadu, smiling in a white shirt",
+    "portraitLoop": "",
+    "badge": "Open to Flutter roles",
+    "highlights": [
+      {
+        "title": "Mobile apps",
+        "text": "Flutter & Dart"
+      },
+      {
+        "title": "Backend & APIs",
+        "text": "REST, Laravel, MySQL"
+      },
+      {
+        "title": "UI to code",
+        "text": "Figma to Flutter"
+      }
+    ]
+  },
+  "statement": {
+    "lines": [
+      "Built for the pocket.",
+      "Backed by the server."
+    ],
+    "body": "I write Flutter apps for Android and iOS, and I understand the APIs and databases behind them. So I can take a feature from a design file all the way to a working release.",
+    "disciplines": [
+      "Flutter apps",
+      "REST APIs",
+      "Firebase",
+      "Laravel & MySQL",
+      "Store releases"
+    ]
+  },
+  "builds": [
+    {
+      "title": "Food delivery",
+      "type": "Multi-role app",
+      "tags": [
+        "Flutter",
+        "GetX",
+        "FCM",
+        "REST"
+      ],
+      "alt": "Phone mockup of a Flutter food delivery app, customer flow",
+      "screens": 7,
+      "goal": "One platform with separate apps for customers, restaurant partners and delivery riders.",
+      "challenge": "Keeping order status in sync across three apps in real time, with push notifications that arrive reliably.",
+      "result": "Shared models and API layer, role-based flows, and notifications handled through FCM. Released on Play Store and App Store."
+    },
+    {
+      "title": "Ride booking",
+      "type": "Live tracking",
+      "tags": [
+        "Flutter",
+        "Maps",
+        "Firebase"
+      ],
+      "alt": "Phone mockup of a Flutter ride booking app with a live map",
+      "screens": 6,
+      "goal": "Let riders book a trip, see the driver approach on a map, and pay at the end, all in one flow.",
+      "challenge": "Smooth live location on the map without draining the battery or flooding the backend with updates.",
+      "result": "Throttled location updates through Firebase, an animated driver marker and a clear trip state machine from booking to drop-off."
+    },
+    {
+      "title": "Events",
+      "type": "Registration & schedules",
+      "tags": [
+        "Flutter",
+        "Laravel",
+        "MySQL"
+      ],
+      "alt": "Phone mockup of a Flutter events app showing a schedule",
+      "screens": 6,
+      "goal": "An app where attendees register, browse the schedule and get their entry pass on the phone.",
+      "challenge": "Schedules that change late, and registration that must stay correct when many people sign up at once.",
+      "result": "A Laravel and MySQL API with clear endpoints, cached schedules in the app, and passes that still open without a connection."
+    },
+    {
+      "title": "Community",
+      "type": "Member & admin roles",
+      "tags": [
+        "Flutter",
+        "REST",
+        "Play Store"
+      ],
+      "alt": "Phone mockup of a Flutter community app with member and admin views",
+      "screens": 5,
+      "goal": "One app for members to post and connect, with tools for admins to manage people and content.",
+      "challenge": "Two very different roles in one codebase, without the admin tools leaking into the member experience.",
+      "result": "Role-based navigation and permissions from the API, a shared design system, and staged releases through Play Store."
+    },
+    {
+      "title": "Education",
+      "type": "Student & admin apps",
+      "tags": [
+        "Flutter",
+        "Firebase"
+      ],
+      "alt": "Phone mockup of a Flutter education app for students",
+      "screens": 6,
+      "goal": "A student app for lessons and progress, plus an admin app for staff to publish content and track classes.",
+      "challenge": "Keeping both apps in step as content changes, and making progress tracking feel instant for students.",
+      "result": "Firebase as the shared backend, real-time listeners for updates, and push notifications for new lessons."
+    }
+  ],
+  "manifesto": {
+    "lines": [
+      "Frameworks change every year.",
+      "Good apps don't.",
+      "Users don't see the code.",
+      "They feel it.",
+      "So I write it carefully."
+    ],
+    "callout": {
+      "week": "XX",
+      "learning": "Riverpod"
+    },
+    "wheel": [
+      {
+        "group": "Mobile",
+        "items": [
+          "Flutter",
+          "Dart",
+          "GetX",
+          "Riverpod",
+          "Animations"
+        ]
+      },
+      {
+        "group": "Backend",
+        "items": [
+          "REST APIs",
+          "Laravel",
+          "PHP",
+          "MySQL",
+          "Postman"
+        ]
+      },
+      {
+        "group": "Firebase",
+        "items": [
+          "FCM",
+          "Crashlytics",
+          "Analytics",
+          "Firestore"
+        ]
+      },
+      {
+        "group": "Tools",
+        "items": [
+          "Figma",
+          "Git",
+          "Android Studio",
+          "Xcode",
+          "VS Code"
+        ]
+      }
+    ]
+  },
+  "building": {
+    "h2": "Shipping isn't the end of it.",
+    "body": "Most weeks I'm learning something or pushing code. This is the record, straight from GitHub."
+  },
+  "services": {
+    "items": [
+      {
+        "title": "Flutter apps",
+        "description": "Cross-platform apps for Android and iOS, built with clean state management.",
+        "tools": [
+          "Flutter",
+          "Dart",
+          "GetX"
+        ],
+        "example": 1
+      },
+      {
+        "title": "Backend & APIs",
+        "description": "Connecting apps to REST APIs, and working on the Laravel side when needed.",
+        "tools": [
+          "REST",
+          "Laravel",
+          "PHP",
+          "MySQL"
+        ],
+        "example": 3
+      },
+      {
+        "title": "Firebase",
+        "description": "Push notifications, crash reports and analytics.",
+        "tools": [
+          "FCM",
+          "Crashlytics"
+        ],
+        "example": 2
+      },
+      {
+        "title": "UI to code",
+        "description": "Turning designs into smooth, accurate screens with motion.",
+        "tools": [
+          "Figma",
+          "Flutter animations"
+        ],
+        "example": 5
+      },
+      {
+        "title": "Store releases",
+        "description": "Builds, signing, listings and updates on both stores.",
+        "tools": [
+          "Play Console",
+          "App Store Connect"
+        ],
+        "example": 4
+      }
+    ],
+    "stack": [
+      "Flutter",
+      "Dart",
+      "GetX",
+      "Firebase",
+      "Postman",
+      "Git",
+      "GitHub",
+      "Android Studio",
+      "VS Code",
+      "Xcode",
+      "Figma",
+      "Laravel",
+      "MySQL",
+      "Python"
+    ],
+    "h2": "What I do"
+  },
+  "about": {
+    "h2": "About Linson",
+    "caption": "Tirunelveli, 2026",
+    "portraitAlt": "Linson J sitting on a chair with his phone in his hands",
+    "portraitLoop": "",
+    "statement": "I'm a Flutter developer from Tamil Nadu. I studied Computer Science at Christian College of Engineering and Technology, and I've spent my time since then building **apps people actually use** — food delivery, ride booking, events, communities. I like the whole picture: the screen, the API behind it, and the **small details that make an app feel finished**. I also mentor newer developers at ENRISERS, because explaining something is the best way to really learn it.",
+    "experience": [
+      "Flutter Developer — Ellantec Pvt Ltd — XXXX–now",
+      "Mentor & contributor — ENRISERS — XXXX–now"
+    ],
+    "disciplines": [
+      "Mobile development",
+      "API integration",
+      "UI implementation",
+      "App store release"
+    ],
+    "tools": [
+      "Flutter",
+      "Dart",
+      "GetX",
+      "Firebase",
+      "Laravel",
+      "MySQL",
+      "Git",
+      "Figma"
+    ],
+    "education": "B.E. Computer Science — Christian College of Engineering and Technology, Anna University"
+  },
+  "contact": {
+    "h2": "Your app, next.",
+    "pitch": "Have a role or a product in mind? Send me a message. I reply within a day.",
+    "badge": "Open to Flutter roles",
+    "showBadge": true
+  },
+  "footer": {
+    "left": "Linson J — Flutter Developer",
+    "middle": "Screen to server",
+    "year": "2026",
+    "columns": [
+      {
+        "title": "Sections",
+        "links": [
+          [
+            "Work",
+            "#work"
+          ],
+          [
+            "What I do",
+            "#services"
+          ],
+          [
+            "About",
+            "#about"
+          ],
+          [
+            "Contact",
+            "#contact"
+          ]
+        ]
+      },
+      {
+        "title": "Elsewhere",
+        "links": [
+          [
+            "GitHub",
+            "github"
+          ],
+          [
+            "LinkedIn",
+            "linkedin"
+          ]
+        ]
+      }
+    ]
+  },
+  "builds_head": {
+    "tagline": "Selected builds",
+    "h2": "Apps I've built, by domain.",
+    "body": "Demo mockups, no client screens. Each one shows the shape of a real project: the goal, the hard part and how it shipped."
+  }
+}

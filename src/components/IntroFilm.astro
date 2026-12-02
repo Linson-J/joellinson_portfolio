@@ -1,0 +1,157 @@
+---
+import site from '../content/site.json';
+import Icon from './Icon.astro';
+import Glow from './Glow.astro';
+const chapters = site.intro;
+const total = String(chapters.length).padStart(2, '0');
+---
+<div class="intro is-dark" id="intro" data-intro role="dialog" aria-modal="true" aria-label="Intro film">
+  <Glow variant="hero" intensity={1.1} />
+  <div class="intro-top small">
+    <span class="tagline"><span class="tagline-mark" aria-hidden="true"></span><span data-intro-pos>01</span>&nbsp;/ {total}</span>
+    <span class="intro-tc" data-intro-tc>00:00:00:00</span>
+  </div>
+
+  <div class="intro-stage" aria-live="off">
+    {chapters.map((c, i) => (
+      <p class="intro-word h0" data-intro-word hidden={i !== 0}>{c}</p>
+    ))}
+    <span class="sr-only" data-intro-name>{chapters[0]}</span>
+  </div>
+
+  <div class="intro-bottom small">
+    <button type="button" class="intro-sound" data-intro-sound aria-pressed="false"><Icon name="mute" size={16} class="ic-mute" /><Icon name="sound" size={16} class="ic-sound" /><span data-sound-label>Sound off</span></button>
+    <span class="intro-hint">Press any key to skip</span>
+    <button type="button" class="btn intro-skip" data-intro-skip><span class="btn-label">Skip intro</span><span class="btn-arrow" aria-hidden="true"><Icon name="chevron-right" size={16} /></span></button>
+  </div>
+</div>
+
+<style>
+  .intro {
+    position: fixed; inset: 0; z-index: 130;
+    display: none; flex-direction: column; justify-content: space-between;
+    padding: 24px var(--pad);
+  }
+  :global(html.intro-play) .intro, .intro.is-playing { display: flex; }
+  .intro > :not(.glow) { position: relative; z-index: 1; }
+  .intro-top, .intro-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
+  .intro-tc { color: var(--on-dark-2); }
+  .intro-hint { color: var(--on-dark-2); display: none; }
+  .intro-sound { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; color: var(--on-dark); }
+  .intro-sound :global(.ic-sound), .intro-sound[aria-pressed='true'] :global(.ic-mute) { display: none; }
+  .intro-sound[aria-pressed='true'] :global(.ic-sound) { display: block; color: var(--primary-hi); }
+  .intro-stage { flex: 1; display: grid; place-items: center; overflow: hidden; }
+  .intro-word { grid-area: 1 / 1; text-align: center; font-size: clamp(56px, 11vw, 200px); max-width: 100%; transform-origin: 50% 55%; }
+  .intro-word[hidden] { display: block; visibility: hidden; }
+  @media (min-width: 900px) { .intro-hint { display: inline; } }
+</style>
+
+<script>
+  import { gsap, lockScroll, unlockScroll, trapFocus } from '../scripts/scroll.js';
+
+  const el = document.querySelector<HTMLElement>('[data-intro]')!;
+  const words = [...el.querySelectorAll<HTMLElement>('[data-intro-word]')];
+  const tc = el.querySelector<HTMLElement>('[data-intro-tc]')!;
+  const posEl = el.querySelector<HTMLElement>('[data-intro-pos]')!;
+  const nameEl = el.querySelector<HTMLElement>('[data-intro-name]')!;
+  const soundBtn = el.querySelector<HTMLButtonElement>('[data-intro-sound]')!;
+  const html = document.documentElement;
+
+  const CUT = 1.2; // seconds per chapter
+  let tl: gsap.core.Timeline | null = null;
+  let start = 0, raf = 0, release: (() => void) | null = null, playing = false;
+
+  // Optional soft tick on each cut (WebAudio, no file). Off by default.
+  let audio: AudioContext | null = null;
+  let soundOn = false;
+  function tick() {
+    if (!soundOn || !audio) return;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 1800; o.type = 'square';
+    g.gain.setValueAtTime(0.04, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.05);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.06);
+  }
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    audio ??= new AudioContext();
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.querySelector('[data-sound-label]')!.textContent = soundOn ? 'Sound on' : 'Sound off';
+  });
+
+  // Real-time timecode, 24 fps.
+  function runClock() {
+    const t = (performance.now() - start) / 1000;
+    const frames = Math.floor(t * 24);
+    const f = frames % 24, s = Math.floor(frames / 24) % 60, m = Math.floor(frames / 1440) % 60;
+    tc.textContent = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+    raf = requestAnimationFrame(runClock);
+  }
+
+  function show(i: number) {
+    words.forEach((w, k) => (w.hidden = k !== i));
+    posEl.textContent = String(i + 1).padStart(2, '0');
+    nameEl.textContent = words[i].textContent!;
+    tick();
+  }
+
+  function play() {
+    if (playing) return;
+    playing = true;
+    el.classList.add('is-playing');
+    gsap.set(el, { yPercent: 0, clipPath: 'inset(0 0 0% 0)' });
+    gsap.set(words, { scale: 1 });
+    lockScroll();
+    window.dispatchEvent(new Event("resize")); // size the glow canvas when replayed
+    release = trapFocus(el);
+    el.querySelector<HTMLElement>('[data-intro-skip]')!.focus({ preventScroll: true });
+    start = performance.now();
+    runClock();
+
+    tl = gsap.timeline({ onComplete: exit });
+    words.forEach((w, i) => {
+      tl!.call(() => show(i), [], i * CUT);
+      // a tiny settle on each hard cut
+      tl!.fromTo(w, { scale: 1.06 }, { scale: 1, duration: 0.5, ease: 'expo.out' }, i * CUT);
+    });
+    // Exit: the last word scales up until it fills the screen, then the overlay wipes upward.
+    const last = words[words.length - 1];
+    tl.to(last, { scale: 12, duration: 0.9, ease: 'power2.in' }, (words.length - 1) * CUT + 0.5);
+    tl.to(el, { clipPath: 'inset(0 0 100% 0)', duration: 0.8, ease: 'power2.inOut' }, '-=0.25');
+  }
+
+  function finish() {
+    cancelAnimationFrame(raf);
+    tl?.kill(); tl = null;
+    el.classList.remove('is-playing');
+    html.classList.remove('intro-play');
+    gsap.set(el, { clearProps: 'clipPath' });
+    release?.();
+    if (playing) unlockScroll();
+    playing = false;
+    try { sessionStorage.setItem('intro-seen', '1'); } catch {}
+    window.dispatchEvent(new Event('intro:done'));
+  }
+  const exit = finish;
+
+  function skip() {
+    if (!playing) return;
+    tl?.kill();
+    gsap.to(el, { clipPath: 'inset(0 0 100% 0)', duration: 0.7, ease: 'power2.inOut', onComplete: finish });
+  }
+
+  el.querySelector('[data-intro-skip]')!.addEventListener('click', skip);
+  window.addEventListener('keydown', (e) => {
+    if (!playing) return;
+    if (e.key === 'Tab' || (e.target as Element) === soundBtn) return;
+    e.preventDefault();
+    skip();
+  });
+
+  window.addEventListener('intro:play', () => { window.scrollTo(0, 0); play(); });
+  document.querySelectorAll('[data-play-intro]:not([data-menu-link])').forEach((b) =>
+    b.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new Event('intro:play')); }),
+  );
+
+  if (html.classList.contains('intro-play')) document.fonts.ready.then(play);
+</script>

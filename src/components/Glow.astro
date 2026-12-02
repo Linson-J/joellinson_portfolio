@@ -1,0 +1,19 @@
+---
+// Animated orange glow backdrop. Place inside a positioned, dark parent.
+interface Props { variant?: 'hero' | 'band' | 'footer'; intensity?: number; class?: string; }
+const { variant = 'band', intensity = 1, class: cls = '' } = Astro.props;
+---
+<div class:list={['glow', `glow--${variant}`, cls]} data-glow={variant} data-intensity={intensity} aria-hidden="true"></div>
+
+<style>
+  .glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: var(--dark); }
+  /* CSS fallback until (or instead of) WebGL */
+  .glow--hero { background: radial-gradient(42% 60% at 68% 42%, rgba(217, 78, 31, 0.9), rgba(122, 42, 16, 0.45) 45%, transparent 75%), var(--dark); }
+  .glow--band { background: radial-gradient(30% 45% at 20% 10%, rgba(217, 78, 31, 0.7), transparent 70%), radial-gradient(30% 45% at 80% 15%, rgba(217, 78, 31, 0.55), transparent 70%), var(--dark); }
+  .glow--footer { background: radial-gradient(55% 70% at 50% 100%, rgba(217, 78, 31, 0.75), rgba(122, 42, 16, 0.35) 50%, transparent 80%), var(--dark); }
+  .glow :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import '../scripts/glow.js';
+</script>

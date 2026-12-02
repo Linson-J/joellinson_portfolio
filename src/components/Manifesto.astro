@@ -1,0 +1,131 @@
+---
+// Pinned dark band: a wheel of tool names turns with scroll on the left while the
+// manifesto statements step through on the right.
+import site from '../content/site.json';
+import Glow from './Glow.astro';
+import Tagline from './Tagline.astro';
+const { manifesto } = site;
+const sec = site.sections[3];
+const total = String(manifesto.lines.length).padStart(2, '0');
+// Flatten the wheel: group headers (orange) followed by their items.
+const spokes = manifesto.wheel.flatMap((g) => [{ text: g.group, head: true }, ...g.items.map((t) => ({ text: t, head: false }))]);
+const STEP = 7.5; // degrees between spokes
+---
+<section class="manifesto is-dark" id={sec.id} aria-labelledby="manifesto-title">
+  <div class="manifesto-pin" data-manifesto>
+    <Glow variant="band" intensity={0.55} />
+
+    <div class="wheel" data-wheel style={`--step:${STEP}deg`} aria-hidden="true">
+      {spokes.map((s, i) => (
+        <span class:list={['spoke', s.head && 'spoke--head']} style={`--a:${i * STEP}deg`} data-spoke>
+          {s.head && <span class="tagline-mark"></span>}{s.text}
+        </span>
+      ))}
+    </div>
+    <p class="sr-only">Tools I work with: {manifesto.wheel.map((g) => `${g.group}: ${g.items.join(', ')}`).join('. ')}.</p>
+
+    <div class="manifesto-copy">
+      <Tagline text={sec.name} />
+      <h2 id="manifesto-title" class="sr-only">Manifesto</h2>
+      <ol class="manifesto-lines">
+        {manifesto.lines.map((l) => <li class="manifesto-line h2" data-manifesto-line>{l}</li>)}
+      </ol>
+      <div class="manifesto-meta small">
+        <span class="manifesto-step" data-step>01 / {total}</span>
+        <span class="callout">Week {manifesto.callout.week} · Learning <span class="accent-hi">{manifesto.callout.learning}</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manifesto { position: relative; }
+  .manifesto-pin { position: relative; overflow: hidden; padding: var(--section-y) var(--pad); }
+  .manifesto-copy { position: relative; z-index: 2; display: grid; gap: 28px; max-width: 640px; margin-left: auto; }
+  .manifesto-lines { display: grid; gap: 18px; }
+  .manifesto-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; color: var(--on-dark-2); }
+  .manifesto-step { font-variant-numeric: tabular-nums; }
+  .callout { padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-dark); background: rgba(253, 249, 243, 0.05); color: var(--on-dark); }
+  .accent-hi { color: var(--primary-hi); }
+
+  /* The wheel: spokes rotate around a centre off the left edge. */
+  .wheel { --r: 240px; position: absolute; z-index: 1; left: calc(var(--r) * -0.7); top: 50%; width: 0; height: 0; opacity: 0.22; }   /* mobile: a faint texture behind the text */
+  .spoke {
+    position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 50%;
+    transform: rotate(var(--a)) translateX(var(--r)) translateY(-50%);
+    font-family: var(--serif); font-size: 15px; color: var(--on-dark-2);
+    display: inline-flex; align-items: center; gap: 8px; transition: color 0.3s;
+  }
+  .spoke--head { font-size: 22px; color: var(--primary-hi); }
+  .spoke.is-on { color: var(--on-dark); }
+  .spoke--head.is-on { color: var(--primary); }
+
+  /* Pinned mode (JS, motion allowed): statements stack and replace each other. */
+  :global(.manifesto.is-pinned) .manifesto-pin { min-height: 100svh; display: flex; align-items: center; }
+  :global(.manifesto.is-pinned) .manifesto-copy { width: 100%; }
+  :global(.manifesto.is-pinned) .manifesto-lines { gap: 0; min-height: 2.4em; }
+  :global(.manifesto.is-pinned) .manifesto-line { grid-area: 1 / 1; visibility: hidden; }
+  :global(.manifesto.is-pinned) .manifesto-line:first-child { visibility: visible; }
+
+  @media (min-width: 900px) {
+    .wheel { --r: 520px; left: calc(var(--r) * -0.5); opacity: 1; }
+    .spoke { font-size: 17px; }
+    .spoke--head { font-size: 24px; }
+    .manifesto-copy { margin-right: 6%; max-width: 600px; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduce } from '../scripts/scroll.js';
+
+  const section = document.querySelector<HTMLElement>('.manifesto')!;
+  const pinEl = section.querySelector<HTMLElement>('[data-manifesto]')!;
+  const lines = gsap.utils.toArray<HTMLElement>('[data-manifesto-line]');
+  const step = section.querySelector<HTMLElement>('[data-step]')!;
+  const wheel = section.querySelector<HTMLElement>('[data-wheel]')!;
+  const spokes = [...wheel.querySelectorAll<HTMLElement>('[data-spoke]')];
+  const STEP = parseFloat(getComputedStyle(wheel).getPropertyValue('--step')) || 7.5;
+  const span = (spokes.length - 1) * STEP;
+  const total = String(lines.length).padStart(2, '0');
+
+  // Highlight the spokes nearest the horizontal (the "reading line").
+  const light = (rot: number) => spokes.forEach((s, i) => {
+    const a = i * STEP + rot;
+    s.classList.toggle('is-on', Math.abs(a) < STEP * 1.5);
+    s.style.opacity = String(Math.max(0.12, 1 - Math.abs(a) / 70));
+  });
+
+  if (reduce) {
+    gsap.set(wheel, { rotate: -span / 2 });
+    light(-span / 2);
+  } else {
+    section.classList.add('is-pinned');
+    let current = -1;
+    const show = (i: number) => {
+      if (i === current) return;
+      const prev = current;
+      current = i;
+      lines.forEach((l, k) => (l.style.visibility = k === i ? 'visible' : 'hidden'));
+      gsap.fromTo(lines[i], { yPercent: i > prev ? 30 : -30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'power3.out' });
+      step.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+    };
+    show(0);
+    const from = 25, to = -span - 25;
+    light(from);
+    gsap.set(wheel, { rotate: from });
+    ScrollTrigger.create({
+      trigger: pinEl,
+      start: 'top top',
+      end: `+=${(lines.length - 1) * 100}%`,
+      pin: true,
+      scrub: true,
+      refreshPriority: 1,
+      onUpdate(self) {
+        const rot = from + (to - from) * self.progress;
+        gsap.set(wheel, { rotate: rot });
+        light(rot);
+        show(Math.min(lines.length - 1, Math.floor(self.progress * lines.length)));
+      },
+    });
+  }
+</script>

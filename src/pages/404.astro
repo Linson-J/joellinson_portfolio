@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Glow from '../components/Glow.astro';
+import Button from '../components/Button.astro';
+---
+<Base title="404 — Page not found · Linson J" description="This page doesn't exist." path="/404" noindex>
+  <section class="nf is-dark">
+    <Glow variant="hero" intensity={1} />
+    <div class="nf-inner">
+      <p class="tagline"><span class="tagline-mark" aria-hidden="true"></span>Error 404</p>
+      <h1 class="h0">This page isn't here.</h1>
+      <p class="body-lg">It may have moved, or the link is wrong.</p>
+      <Button href="/">Back to the start</Button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; }
+  .nf-inner { position: relative; z-index: 1; display: grid; gap: 22px; justify-items: start; padding: 120px var(--pad) 48px; max-width: 900px; }
+</style>

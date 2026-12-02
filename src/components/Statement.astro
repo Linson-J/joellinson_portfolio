@@ -1,0 +1,104 @@
+---
+// Pinned dark section: glow backdrop, centred heading, glass stat cards that
+// tilt flat as you scroll, and soft orbs drifting past.
+import site from '../content/site.json';
+import Glow from './Glow.astro';
+import Tagline from './Tagline.astro';
+import { getContributions, getRepoCount, shapeContributions } from '../lib/github.js';
+
+const { statement, identity } = site;
+const sec = site.sections[1];
+const [data, repos] = await Promise.all([getContributions(identity.githubUser), getRepoCount(identity.githubUser)]);
+const { total } = shapeContributions(data);
+const stats = [
+  { value: total == null ? 'XXX' : `${total}`, label: 'GitHub contributions this year', pos: 'tl', tilt: -9 },
+  { value: repos == null ? 'XX' : `${repos}`, label: 'Public repositories', pos: 'tr', tilt: 7 },
+  { value: `${site.builds.length}`, label: 'App domains built', pos: 'bl', tilt: 6 },
+  { value: '2', label: 'Stores: Play Store & App Store', pos: 'br', tilt: -6 },
+];
+const orbs = [
+  { cls: 'o1', p: '-0.6' }, { cls: 'o2', p: '0.5' }, { cls: 'o3', p: '-0.35' },
+];
+---
+<section class="statement is-dark" id={sec.id} aria-labelledby="statement-title">
+  <div class="statement-pin" data-statement>
+    <Glow variant="band" intensity={1} />
+    {orbs.map((o) => <span class={`orb ${o.cls}`} data-parallax={o.p} aria-hidden="true"></span>)}
+
+    <div class="statement-center">
+      <Tagline text={sec.name} />
+      <h2 id="statement-title" class="h0 statement-h2">
+        <span data-split="lines">{statement.lines[0]}</span>
+        <span data-split="lines" data-delay="0.12">{statement.lines[1]}</span>
+      </h2>
+      <p class="body-lg statement-body" data-split="lines" data-delay="0.2">{statement.body}</p>
+      <ul class="statement-list small" aria-label="Disciplines" data-reveal="fade" data-delay="0.3">
+        {statement.disciplines.map((d) => <li>{d}</li>)}
+      </ul>
+    </div>
+
+    <ul class="stats" aria-label="In numbers">
+      {stats.map((s) => (
+        <li class={`card--glass stat stat--${s.pos}`} data-stat data-tilt={s.tilt}>
+          <span class="h3 stat-value">{s.value}</span>
+          <span class="caps stat-label">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .statement { position: relative; }
+  .statement-pin { position: relative; min-height: 100svh; overflow: hidden; display: grid; place-items: center; padding: 120px var(--pad); }
+  .statement-center { position: relative; z-index: 2; display: grid; justify-items: center; gap: 22px; text-align: center; max-width: 820px; }
+  .statement-h2 > span { display: block; }
+  .statement-body { max-width: 40ch; }
+  .statement-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: var(--on-dark-2); }
+  .statement-list li + li::before { content: '·'; margin-right: 18px; color: var(--primary-hi); }
+
+  .stats { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 56px; }
+  .stat { display: grid; gap: 6px; padding: 18px; }
+  .stat-label { color: var(--on-dark-2); font-weight: 400; font-size: 11px; }
+
+  .o1 { width: 180px; height: 180px; left: 38%; top: 8%; }
+  .o2 { width: 210px; height: 210px; right: 6%; top: 40%; opacity: 0.8; filter: blur(14px) saturate(0.8); }
+  .o3 { width: 170px; height: 170px; left: 12%; bottom: 4%; opacity: 0.7; }
+
+  @media (min-width: 900px) {
+    .stats { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+    .stat { position: absolute; width: min(22vw, 320px); padding: 24px; min-height: 140px; align-content: center; }
+    .stat--tl { left: 11%; top: 13%; }
+    .stat--tr { right: 12%; top: 12%; }
+    .stat--bl { left: 8%; bottom: 12%; }
+    .stat--br { right: 11%; bottom: 10%; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduce } from '../scripts/scroll.js';
+
+  const pin = document.querySelector<HTMLElement>('[data-statement]');
+  const cards = gsap.utils.toArray<HTMLElement>('[data-stat]');
+  const wide = matchMedia('(min-width: 900px)').matches;
+
+  if (pin && !reduce && wide) {
+    // Cards start tilted and pushed out, then settle flat while the section is pinned.
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: pin, start: 'top top', end: '+=120%', pin: true, scrub: 0.6, refreshPriority: 2 },
+    });
+    cards.forEach((c, i) => {
+      const tilt = Number(c.dataset.tilt);
+      const fromX = c.classList.contains('stat--tl') || c.classList.contains('stat--bl') ? -80 : 80;
+      tl.fromTo(c,
+        { rotate: tilt, x: fromX, y: 60, opacity: 0, scale: 0.92 },
+        { rotate: 0, x: 0, y: 0, opacity: 1, scale: 1, ease: 'power2.out', duration: 1 },
+        i * 0.12);
+    });
+    tl.to({}, { duration: 0.4 }); // hold flat for a moment before unpinning
+  } else if (!reduce) {
+    cards.forEach((c, i) =>
+      ScrollTrigger.create({ trigger: c, start: 'top 90%', once: true,
+        onEnter: () => gsap.fromTo(c, { y: 30, opacity: 0, rotate: Number(c.dataset.tilt) / 2 }, { y: 0, opacity: 1, rotate: 0, duration: 1, ease: 'power3.out', delay: i * 0.06 }) }));
+  }
+</script>

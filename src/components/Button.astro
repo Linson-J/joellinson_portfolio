@@ -1,0 +1,12 @@
+---
+// Label block + orange arrow block. Renders <a> with href, otherwise <button>.
+import Icon from './Icon.astro';
+interface Props { href?: string; variant?: 'dark' | 'light' | 'ghost'; class?: string; [key: string]: unknown; }
+const { href, variant = 'dark', class: cls = '', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const attrs = href ? { href } : { type: 'button' };
+---
+<Tag class:list={['btn', variant !== 'dark' && `btn--${variant}`, cls]} {...attrs} {...rest}>
+  <span class="btn-label"><slot /></span>
+  <span class="btn-arrow" aria-hidden="true"><Icon name="chevron-right" size={16} /></span>
+</Tag>

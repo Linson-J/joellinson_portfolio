@@ -1,0 +1,30 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import IntroFilm from '../components/IntroFilm.astro';
+import Hero from '../components/Hero.astro';
+import Statement from '../components/Statement.astro';
+import Builds from '../components/Builds.astro';
+import Manifesto from '../components/Manifesto.astro';
+import AlwaysBuilding from '../components/AlwaysBuilding.astro';
+import Services from '../components/Services.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import portrait from '../assets/media/hero-portrait.webp';
+
+// Preload the hero poster at the size most screens pick.
+const hero = await getImage({ src: portrait, width: 800 });
+---
+<Base path="/" jsonLd preloadImage={hero.src}>
+  <IntroFilm slot="overlay" />
+  <Hero />
+  <Statement />
+  <Builds />
+  <Manifesto />
+  <AlwaysBuilding />
+  <Services />
+  <About />
+  <Contact />
+  <Footer slot="footer" />
+</Base>

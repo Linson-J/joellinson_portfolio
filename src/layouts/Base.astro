@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import Nav from '../components/Nav.astro';
+import MenuIndex from '../components/MenuIndex.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  noindex?: boolean;
+  jsonLd?: boolean;
+  preloadImage?: string;
+}
+const props = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEO {...props} />
+    <script is:inline>
+      // Before paint: mark JS as on, and decide whether the intro film plays
+      // (once per session, never with reduced motion) so the hero never flashes first.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduce && !sessionStorage.getItem('intro-seen')) d.classList.add('intro-play');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="overlay" />
+    <Nav />
+    <MenuIndex />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <script>
+      import '../scripts/motion.js';
+    </script>
+  </body>
+</html>

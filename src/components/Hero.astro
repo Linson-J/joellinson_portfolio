@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import site from '../content/site.json';
+import Glow from './Glow.astro';
+import Button from './Button.astro';
+import portrait from '../assets/media/hero-portrait.webp';
+
+const { hero } = site;
+const sec = site.sections[0];
+---
+<section class="hero is-dark" id={sec.id} aria-labelledby="hero-title">
+  <Glow variant="hero" intensity={1.05} />
+
+  <figure class="hero-portrait" data-hero-portrait>
+    <div class="hero-halo" aria-hidden="true"></div>
+    <Image
+      src={portrait}
+      alt={hero.portraitAlt}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 900px) 46vw, 90vw"
+      loading="eager"
+      fetchpriority="high"
+      data-reveal="fade"
+      data-onload
+      data-delay="0.2"
+    />
+    {hero.portraitLoop && (
+      <video class="hero-loop" muted loop playsinline preload="none" data-src={hero.portraitLoop} aria-hidden="true"></video>
+    )}
+  </figure>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="tagline" data-reveal="fade" data-onload><span class="tagline-mark" aria-hidden="true"></span>{hero.badge}</p>
+      <h1 id="hero-title" class="h0 hero-h1" data-split="lines" data-onload data-delay="0.1">{hero.h1}</h1>
+      <p class="body-lg hero-tagline" data-split="lines" data-onload data-delay="0.35">{hero.tagline}</p>
+      <div class="hero-ctas" data-reveal="fade" data-onload data-delay="0.55">
+        <Button href="#work">See my work</Button>
+        <a class="link hero-intro-link" href="#intro" data-play-intro>Watch the intro</a>
+      </div>
+      <ul class="tags hero-tags" aria-label="Focus areas" data-reveal="fade" data-onload data-delay="0.65">
+        {hero.tags.map((t) => <li class="tag">{t}</li>)}
+      </ul>
+    </div>
+
+    <ul class="hero-highlights" data-reveal="fade" data-onload data-delay="0.75">
+      {hero.highlights.map((h) => (
+        <li><span class="hl-title">{h.title}</span><span class="hl-text">{h.text}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: 100svh; overflow: hidden; display: flex; }
+  .hero-inner {
+    position: relative; z-index: 2; width: 100%; max-width: 1500px; margin: 0 auto;
+    padding: 110px var(--pad) 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  }
+  .hero-copy { display: grid; gap: 22px; max-width: 640px; align-content: start; }
+  .hero-h1 { max-width: 12ch; }
+  .hero-tagline { max-width: 34ch; }
+  .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 6px; }
+  .hero-intro-link { color: var(--on-dark-2); }
+  .hero-tags { margin-top: 4px; }
+
+  .hero-portrait { position: absolute; z-index: 1; right: -8%; bottom: 0; width: 100%; max-width: 560px; aspect-ratio: 3 / 4; opacity: 0.38; pointer-events: none; }
+  .hero-halo { position: absolute; inset: 8% 4% 18%; border-radius: 50%; filter: blur(60px); background: radial-gradient(circle, rgba(217, 78, 31, 0.9), rgba(217, 78, 31, 0) 70%); }
+  .hero-portrait :global(img), .hero-loop {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    mix-blend-mode: lighten;   /* the photo's dark edges let the glow through */
+    /* closest-side: fully transparent at the frame edges, so no rectangle shows */
+    mask-image: radial-gradient(closest-side at 50% 46%, #000 62%, transparent 100%);
+    -webkit-mask-image: radial-gradient(closest-side at 50% 46%, #000 62%, transparent 100%);
+  }
+  .hero-loop { opacity: 0; transition: opacity 0.6s; }
+  .hero-loop.is-ready { opacity: 1; }
+
+  .hero-highlights { display: grid; grid-template-columns: 1fr; gap: 14px; font-size: 14px; }
+  .hero-highlights li { display: grid; gap: 2px; padding-left: 16px; border-left: 1px solid var(--line-dark); }
+  .hl-title { color: var(--on-dark); }
+  .hl-text { color: var(--on-dark-2); }
+
+  @media (min-width: 640px) {
+    .hero-highlights { grid-template-columns: repeat(3, max-content); gap: 0 28px; }
+    .hero-highlights li:first-child { padding-left: 0; border-left: 0; }
+  }
+  @media (min-width: 900px) {
+    .hero-inner { padding-top: 160px; padding-bottom: 40px; }
+    .hero-portrait { right: 4%; width: 46vw; max-width: 720px; opacity: 1; }
+  }
+</style>
+
+<script>
+  import { gsap, reduce } from '../scripts/scroll.js';
+
+  // Scrolling down: the portrait drifts up and fades a little, the copy lifts.
+  if (!reduce) {
+    gsap.to('[data-hero-portrait]', {
+      yPercent: -10, scale: 0.96, opacity: (_i: number, el: Element) => parseFloat(getComputedStyle(el).opacity) * 0.6, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+    });
+    gsap.to('.hero-copy', {
+      yPercent: -18, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+
+  // Optional portrait loop: loads only after the poster is up.
+  const loop = document.querySelector<HTMLVideoElement>('.hero-loop');
+  if (loop && !reduce) {
+    window.addEventListener('load', () => {
+      loop.src = loop.dataset.src!;
+      loop.addEventListener('canplay', () => { loop.classList.add('is-ready'); loop.play().catch(() => {}); }, { once: true });
+    });
+  }
+</script>

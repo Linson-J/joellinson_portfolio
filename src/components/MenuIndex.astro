@@ -1,0 +1,104 @@
+---
+import site from '../content/site.json';
+import Icon from './Icon.astro';
+import Glow from './Glow.astro';
+const { identity: id } = site;
+const items = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#services', label: 'What I do' },
+  { href: '/#building', label: 'GitHub' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
+  { href: '/#intro', label: 'Watch the intro', intro: true },
+];
+---
+<div class="menu is-dark" id="menu-index" role="dialog" aria-modal="true" aria-label="Site index" hidden data-menu>
+  <Glow variant="footer" intensity={0.8} />
+  <div class="menu-inner">
+    <div class="menu-top">
+      <span class="tagline"><span class="tagline-mark" aria-hidden="true"></span>Index</span>
+      <button type="button" class="menu-close" data-menu-close aria-label="Close menu"><Icon name="close" size={20} /></button>
+    </div>
+    <ol class="menu-list">
+      {items.map((it, i) => (
+        <li class="menu-item">
+          <a href={it.href} class="menu-link" data-menu-link {...(it.intro ? { 'data-play-intro': '' } : {})}>
+            <span class="menu-num small">{String(i + 1).padStart(2, '0')}</span>
+            <span class="h2 menu-label">{it.label}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="menu-bottom">
+      <a class="link" href={`mailto:${id.email}`}><Icon name="mail" size={16} />{id.email}</a>
+      <div class="menu-social">
+        <a class="link" href={id.github} rel="me noopener" target="_blank"><Icon name="github" size={16} />GitHub</a>
+        <a class="link" href={id.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" size={16} />LinkedIn</a>
+        {id.instagram && <a class="link" href={id.instagram} rel="noopener" target="_blank"><Icon name="instagram" size={16} />Instagram</a>}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .menu { position: fixed; inset: 0; z-index: 120; }
+  .menu[hidden] { display: none; }
+  .menu-inner { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; padding: 24px var(--pad) 32px; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line-dark); }
+  .menu-close { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); background: rgba(253, 249, 243, 0.08); }
+  .menu-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .menu-item { overflow: hidden; }
+  .menu-link { display: flex; align-items: baseline; gap: 20px; padding: 4px 0; }
+  .menu-label { display: inline-block; transition: color 0.4s var(--ease-out), transform 0.6s var(--ease-expo); }
+  .menu-link:hover .menu-label, .menu-link:focus-visible .menu-label { color: var(--primary-hi); transform: translateX(12px); }
+  .menu-num { color: var(--on-dark-2); min-width: 24px; }
+  .menu-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line-dark); }
+  .menu-social { display: flex; flex-wrap: wrap; gap: 24px; }
+</style>
+
+<script>
+  import { gsap, lockScroll, unlockScroll, scrollToTarget, trapFocus, reduce } from '../scripts/scroll.js';
+
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  let release: (() => void) | null = null;
+
+  function open() {
+    menu.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    lockScroll();
+    release = trapFocus(menu);
+    window.dispatchEvent(new Event('resize')); // let the glow size its canvas
+    if (!reduce) {
+      gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.8, ease: 'power3.inOut' });
+      gsap.fromTo('.menu-label, .menu-num', { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.05, ease: 'power3.out', delay: 0.25 });
+    }
+    menu.querySelector<HTMLElement>('.menu-close')!.focus();
+  }
+
+  function close(then?: () => void) {
+    const done = () => {
+      menu.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      release?.();
+      unlockScroll();
+      if (then) then(); else openBtn.focus();
+    };
+    if (reduce) return done();
+    gsap.to(menu, { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'power3.inOut', onComplete: done });
+  }
+
+  openBtn.addEventListener('click', open);
+  menu.querySelector('[data-menu-close]')!.addEventListener('click', () => close());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) close(); });
+
+  menu.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const onHome = location.pathname === '/' || location.pathname === '';
+      if (!onHome) return;
+      e.preventDefault();
+      if (a.hasAttribute('data-play-intro')) return close(() => window.dispatchEvent(new Event('intro:play')));
+      close(() => scrollToTarget(a.hash));
+    });
+  });
+</script>

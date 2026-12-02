@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import site from '../content/site.json';
+import Tagline from './Tagline.astro';
+import portrait from '../assets/media/about-portrait.webp';
+
+const { about } = site;
+const sec = site.sections[6];
+// **phrase** in the statement becomes an orange highlight.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const statement = esc(about.statement).replace(/\*\*(.+?)\*\*/g, '<span class="accent">$1</span>');
+const lists = [
+  { label: 'Experience', items: about.experience },
+  { label: 'Disciplines', items: about.disciplines },
+  { label: 'Tools', items: about.tools },
+];
+---
+<section class="section about" id={sec.id} aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="about-grid">
+      <figure class="about-figure">
+        <div class="about-media" data-reveal-img>
+          <Image src={portrait} alt={about.portraitAlt} widths={[480, 800, 1000]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+          {about.portraitLoop && <video class="about-loop" muted loop playsinline preload="none" data-src={about.portraitLoop} aria-hidden="true"></video>}
+        </div>
+        <figcaption class="small about-cap">{about.caption}</figcaption>
+      </figure>
+
+      <div class="about-text">
+        <Tagline text={sec.name} />
+        <h2 id="about-title" class="h2" data-split="lines">{about.h2}</h2>
+        <p class="about-statement serif" set:html={statement} data-reveal="fade" />
+        <p class="body about-edu" data-reveal="fade">{about.education}</p>
+      </div>
+    </div>
+
+    <div class="about-lists">
+      {lists.map((l, i) => (
+        <div class="card card--light about-list" data-reveal="fade" data-delay={String(i * 0.08)}>
+          <h3 class="tagline"><span class="tagline-mark" aria-hidden="true"></span>{l.label}</h3>
+          <ul>{l.items.map((it) => <li>{it}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid { display: grid; gap: 40px; }
+  .about-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-muted); }
+  .about-media :global(img), .about-loop { width: 100%; height: 100%; object-fit: cover; }
+  .about-loop { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; }
+  .about-media:hover .about-loop.is-ready { opacity: 1; }
+  .about-cap { margin-top: 12px; color: var(--text-2); }
+  .about-text { display: grid; gap: 28px; align-content: center; }
+  .about-statement { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.38; color: var(--text); max-width: 34em; }
+  .about-lists { display: grid; gap: 16px; margin-top: 64px; }
+  .about-list { display: grid; gap: 16px; padding: 24px; align-content: start; }
+  .about-list li { padding: 8px 0; border-top: 1px solid var(--border); color: var(--text-2); }
+  .about-list li:first-child { border-top: 0; }
+
+  @media (min-width: 900px) {
+    .about-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .about-figure { grid-column: 1 / span 5; }
+    .about-text { grid-column: 7 / span 6; }
+    .about-lists { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); margin-top: 96px; }
+  }
+</style>
+
+<script>
+  import { reduce } from '../scripts/scroll.js';
+  // The portrait becomes a short loop on hover; the clip loads on first hover only.
+  const media = document.querySelector<HTMLElement>('.about-media');
+  const loop = media?.querySelector<HTMLVideoElement>('.about-loop');
+  if (media && loop && !reduce) {
+    media.addEventListener('mouseenter', () => {
+      if (!loop.src) {
+        loop.src = loop.dataset.src!;
+        loop.addEventListener('canplay', () => loop.classList.add('is-ready'), { once: true });
+      }
+      loop.play().catch(() => {});
+    });
+    media.addEventListener('mouseleave', () => loop.pause());
+  }
+</script>

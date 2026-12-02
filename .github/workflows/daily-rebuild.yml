@@ -1,0 +1,11 @@
+# Rebuilds the site every morning so the GitHub contribution graph stays fresh.
+# Needs a Vercel Deploy Hook saved as the repo secret VERCEL_DEPLOY_HOOK.
+name: Daily rebuild
+on:
+  schedule: [{ cron: '30 0 * * *' }]   # 6:00 AM IST
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"

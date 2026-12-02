@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { index: number; title: string; count: number; }
+const { index, title, count } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/media/screens/*.webp', { eager: true });
+const screens = Array.from({ length: count }, (_, s) => all[`../assets/media/screens/build-${n}-${s + 1}.webp`]?.default).filter(Boolean);
+---
+<div class="fan-wrap" data-fan data-title={title}>
+  <div
+    class="fan-stage"
+    tabindex="0"
+    role="group"
+    aria-roledescription="carousel"
+    aria-label={`${title} screens. Drag, or use the left and right arrow keys, to spin.`}
+  >
+    <div class="fan" data-fan-ring>
+      {screens.map((img, s) => (
+        <div class="fan-card" data-fan-card>
+          <Image src={img} alt={`${title} app, screen ${s + 1} of ${screens.length}`} widths={[320, 540]} sizes="260px" loading="lazy" draggable="false" />
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="fan-readout small">
+    <span class="fan-deg" data-deg>000°</span>
+    <span class="fan-hint">Drag or use arrow keys to spin</span>
+    <span>{String(screens.length).padStart(2, '0')} screens</span>
+  </div>
+</div>
+
+<style>
+  .fan-wrap { max-width: 1500px; margin: 0 auto; position: relative; }
+  .fan-stage {
+    position: relative; height: min(64svh, 640px); min-height: 380px;
+    perspective: 1400px; overflow: hidden; touch-action: pan-y; cursor: grab; border-radius: var(--radius-lg);
+  }
+  .fan-stage:active { cursor: grabbing; }
+  .fan { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .fan-card {
+    position: absolute; width: var(--card-w, 220px); aspect-ratio: 9 / 16;
+    left: calc(var(--card-w, 220px) / -2); top: calc(var(--card-w, 220px) * -16 / 9 / 2);
+    border-radius: 18px; overflow: hidden; background: var(--bg); user-select: none;
+    box-shadow: 0 0 0 1px rgba(253, 249, 243, 0.18);
+  }
+  .fan-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .fan-readout { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line-dark); color: var(--on-dark-2); }
+  .fan-deg { color: var(--primary-hi); font-variant-numeric: tabular-nums; min-width: 4ch; }
+</style>

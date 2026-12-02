@@ -1,0 +1,96 @@
+---
+import site from '../content/site.json';
+import Icon from './Icon.astro';
+import Tagline from './Tagline.astro';
+const { contact, identity: id } = site;
+const sec = site.sections[7];
+---
+<section class="section contact" id={sec.id} aria-labelledby="contact-title">
+  <div class="wrap contact-wrap">
+    <div class="section-head center">
+      <Tagline text={sec.name} />
+      <h2 id="contact-title" class="h0" data-split="lines">{contact.h2}</h2>
+      <p class="body-lg contact-pitch" data-split="lines" data-delay="0.1">{contact.pitch}</p>
+      {contact.showBadge && (
+        <p class="badge small" data-reveal="fade" data-delay="0.2"><span class="dot" aria-hidden="true"></span>{contact.badge}</p>
+      )}
+    </div>
+
+    <div class="contact-cards">
+      <button type="button" class="card card--light contact-card contact-card--main" data-copy-email={id.email} aria-describedby="email-status" data-reveal="fade">
+        <span class="contact-k"><span class="tagline-mark" aria-hidden="true"></span>Email</span>
+        <span class="h3 email-addr">{id.email}</span>
+        <span class="email-label small" aria-hidden="true">
+          <Icon name="copy" size={15} class="ic-copy" /><Icon name="check" size={15} class="ic-check" /><span data-copy-label>Click to copy</span>
+        </span>
+      </button>
+      <span id="email-status" class="sr-only" role="status" data-copy-status>Copy email address</span>
+
+      <a class="card card--light contact-card" href={id.linkedin} rel="me noopener" target="_blank" data-reveal="fade" data-delay="0.08">
+        <span class="contact-k"><Icon name="linkedin" size={16} />LinkedIn</span>
+        <span class="h5">Connect on LinkedIn</span>
+        <span class="small contact-go">Open profile <Icon name="arrow-up-right" size={14} /></span>
+      </a>
+      <a class="card card--light contact-card" href={id.github} rel="me noopener" target="_blank" data-reveal="fade" data-delay="0.16">
+        <span class="contact-k"><Icon name="github" size={16} />GitHub</span>
+        <span class="h5">See the code</span>
+        <span class="small contact-go">github.com/{id.githubUser} <Icon name="arrow-up-right" size={14} /></span>
+      </a>
+    </div>
+
+    <a class="link contact-mail" href={`mailto:${id.email}`}><Icon name="mail" size={16} />Or open your mail app</a>
+  </div>
+</section>
+
+<style>
+  .contact-wrap { display: grid; justify-items: center; }
+  .contact-pitch { max-width: 44ch; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+
+  .contact-cards { display: grid; gap: 16px; width: 100%; max-width: 1100px; }
+  .contact-card {
+    display: grid; gap: 14px; align-content: start; text-align: left; padding: 24px; min-height: 180px;
+    transition: border-color 0.3s var(--ease-in-out), transform 0.5s var(--ease-expo);
+  }
+  .contact-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+  .contact-card--main { border-color: var(--primary); }
+  .contact-k { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+  .email-addr { word-break: break-all; color: var(--primary); }
+  .email-label, .contact-go { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); margin-top: auto; }
+  .email-label :global(.ic-check), .email-label.is-copied :global(.ic-copy) { display: none; }
+  .email-label.is-copied { color: var(--primary); }
+  .email-label.is-copied :global(.ic-check) { display: block; }
+  .contact-mail { margin-top: 32px; color: var(--text-2); }
+
+  @media (min-width: 900px) {
+    .contact-cards { grid-template-columns: 1.6fr 1fr 1fr; gap: var(--gutter); }
+    .contact-card { padding: 32px; min-height: 220px; }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const label = document.querySelector<HTMLElement>('[data-copy-label]');
+  const box = label?.parentElement;
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let timer = 0;
+  btn?.addEventListener('click', async () => {
+    const email = btn.dataset.copyEmail!;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      // Clipboard blocked (e.g. insecure context): fall back to the mail app.
+      location.href = `mailto:${email}`;
+      return;
+    }
+    label!.textContent = 'Copied';
+    box!.classList.add('is-copied');
+    status!.textContent = 'Email address copied';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      label!.textContent = 'Click to copy';
+      box!.classList.remove('is-copied');
+      status!.textContent = 'Copy email address';
+    }, 2000);
+  });
+</script>

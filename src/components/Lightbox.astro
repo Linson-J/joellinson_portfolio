@@ -1,0 +1,96 @@
+---
+import site from '../content/site.json';
+import FanCarousel from './FanCarousel.astro';
+import Icon from './Icon.astro';
+const builds = site.builds;
+---
+<div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden data-lightbox>
+  <div class="lightbox-top">
+    <span class="tagline"><span class="tagline-mark" aria-hidden="true"></span><span data-lightbox-fig>Build 01</span></span>
+    <span class="h5 lightbox-title" id="lightbox-title" data-lightbox-title>{builds[0].title}</span>
+    <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close (Esc)"><Icon name="close" size={20} /></button>
+  </div>
+
+  <div class="lightbox-scroll" data-lenis-prevent>
+    {builds.map((b, i) => (
+      <article class="lightbox-build" data-lightbox-build={i} hidden>
+        <div class="lightbox-stage is-dark">
+          <FanCarousel index={i} title={b.title} count={b.screens} />
+        </div>
+        <div class="lightbox-blocks">
+          {[['The goal', b.goal], ['The challenge', b.challenge], ['The result', b.result]].map(([k, v], j) => (
+            <div class="lightbox-block card card--light">
+              <p class="caps lightbox-k">{String(j + 1).padStart(2, '0')} · {k}</p>
+              <p class="body">{v}</p>
+            </div>
+          ))}
+        </div>
+        <ul class="tags lightbox-tags" aria-label="Stack">{b.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .lightbox { position: fixed; inset: 0; z-index: 110; background: var(--bg); display: flex; flex-direction: column; }
+  .lightbox[hidden] { display: none; }
+  .lightbox-top {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+    padding: 16px var(--pad); border-bottom: 1px solid var(--border);
+  }
+  .lightbox-close { justify-self: end; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--bg-muted); }
+  .lightbox-close:hover { background: var(--border); }
+  .lightbox-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--pad) 64px; }
+  .lightbox-stage { max-width: 1500px; margin: 0 auto; border-radius: var(--radius-lg); overflow: hidden; position: relative;
+    background: radial-gradient(60% 80% at 50% 0%, rgba(217, 78, 31, 0.55), transparent 70%), var(--dark); padding: 24px; }
+  .lightbox-blocks { display: grid; gap: 16px; max-width: 1500px; margin: 16px auto 0; }
+  .lightbox-block { display: grid; gap: 10px; padding: 24px; }
+  .lightbox-k { color: var(--tagline); font-weight: 400; }
+  .lightbox-tags { max-width: 1500px; margin: 24px auto 0; }
+  @media (min-width: 900px) { .lightbox-blocks { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); } }
+</style>
+
+<script>
+  import { gsap, lockScroll, unlockScroll, trapFocus, reduce } from '../scripts/scroll.js';
+  import { initFan } from '../scripts/carousel.js';
+
+  const box = document.querySelector<HTMLElement>('[data-lightbox]')!;
+  const fig = box.querySelector<HTMLElement>('[data-lightbox-fig]')!;
+  const title = box.querySelector<HTMLElement>('[data-lightbox-title]')!;
+  const articles = [...box.querySelectorAll<HTMLElement>('[data-lightbox-build]')];
+  let opener: HTMLElement | null = null;
+  let release: (() => void) | null = null;
+  let destroyFan: (() => void) | null = null;
+
+  function open(i: number, from: HTMLElement) {
+    opener = from;
+    articles.forEach((a, k) => (a.hidden = k !== i));
+    fig.textContent = `Build ${String(i + 1).padStart(2, '0')}`;
+    title.textContent = articles[i].querySelector('[data-fan]')?.getAttribute('data-title') ?? '';
+    box.hidden = false;
+    box.querySelector('.lightbox-scroll')!.scrollTop = 0;
+    lockScroll();
+    release = trapFocus(box);
+    destroyFan = initFan(articles[i].querySelector('[data-fan]')!);
+    if (!reduce) gsap.fromTo(box, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.8, ease: 'power3.inOut' });
+    box.querySelector<HTMLElement>('[data-lightbox-close]')!.focus();
+  }
+
+  function close() {
+    const done = () => {
+      box.hidden = true;
+      destroyFan?.(); destroyFan = null;
+      release?.();
+      unlockScroll();
+      opener?.focus({ preventScroll: true });
+    };
+    if (reduce) return done();
+    gsap.to(box, { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'power3.inOut', onComplete: done });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-build]').forEach((b) =>
+    b.addEventListener('click', () => open(Number(b.dataset.openBuild), b)),
+  );
+  box.querySelector('[data-lightbox-close]')!.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+</script>

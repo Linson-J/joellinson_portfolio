@@ -1,0 +1,6 @@
+---
+// Section label: small orange mark + uppercase word.
+interface Props { text: string; class?: string; }
+const { text, class: cls = '' } = Astro.props;
+---
+<p class:list={['tagline', cls]} data-reveal="fade"><span class="tagline-mark" aria-hidden="true"></span>{text}</p>
