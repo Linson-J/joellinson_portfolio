@@ -43,7 +43,11 @@ const sec = site.sections[7];
 </section>
 
 <style>
-  .contact-wrap { display: grid; justify-items: center; }
+  /* Stack effect: the footer slides up over this section. It needs its own background,
+     and --cover (0 to 1, set from Footer.astro) darkens it as it gets covered. */
+  .contact { background: var(--bg); --cover: 0; }
+  .contact::after { content: ''; position: absolute; inset: 0; background: #080808; opacity: calc(var(--cover) * 0.55); pointer-events: none; }
+  .contact-wrap { display: grid; justify-items: center; transform-origin: 50% 100%; }
   .contact-pitch { max-width: 44ch; }
   .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 

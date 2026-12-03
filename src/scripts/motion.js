@@ -57,7 +57,7 @@ function imageReveals() {
   gsap.utils.toArray('[data-reveal-img]').forEach((el) => {
     const inner = el.querySelector('img, video');
     onEnter(el, () => {
-      gsap.to(el, { clipPath: 'inset(0% 0 0 0 round 8px)', duration: 1.3, ease: 'power3.inOut', delay: delayOf(el) });
+      gsap.to(el, { clipPath: `inset(0% 0 0 0 round ${getComputedStyle(el).borderTopLeftRadius || '0px'})`, duration: 1.3, ease: 'power3.inOut', delay: delayOf(el) });
       if (inner) gsap.fromTo(inner, { scale: 1.12 }, { scale: 1, duration: 1.8, ease: 'power3.out', delay: delayOf(el) });
     });
   });

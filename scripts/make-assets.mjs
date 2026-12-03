@@ -64,11 +64,51 @@ async function warmGrade(box, outW) {
   return sharp(out, { raw: { width: W, height: H, channels: 3 } });
 }
 
-// Hero: 3:4, head and shoulders, warm grade
-const heroBox = crop(3 / 4, 0.04, 0.84);
-const hero = await warmGrade(heroBox, 1200);
+// Soft warm duotone: shadows go to warm charcoal, highlights to the page cream.
+// No vignette: the hero shows it as a clean rounded photo card.
+async function softTone(box, outW) {
+  const { data, info } = await sharp(PHOTO).extract(box).resize({ width: outW }).grayscale().linear(1.06, -4).raw().toBuffer({ resolveWithObject: true });
+  const lo = [26, 22, 20], hi = [253, 247, 238];
+  const out = Buffer.alloc(info.width * info.height * 3);
+  for (let i = 0; i < data.length; i++) {
+    const t = Math.pow(data[i] / 255, 1.05);
+    for (let j = 0; j < 3; j++) out[i * 3 + j] = Math.round(lo[j] + (hi[j] - lo[j]) * t);
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 3 } });
+}
+
+// Hero: 4:5, head down to the phone in hand, soft warm tone
+const heroBox = crop(4 / 5, 0.03, 0.9);
+const hero = await softTone(heroBox, 1200);
 await hero.clone().webp({ quality: 82 }).toFile(fileURLToPath(new URL('hero-portrait.webp', media)));
 await hero.clone().resize(800).webp({ quality: 78 }).toFile(fileURLToPath(new URL('images/portrait.webp', pub)));
+
+// Hero figure: the background-removed photo (assest/linson-cutout.png, made once with rembg)
+// in the same soft warm tone, with transparency kept, so it stands straight in the hero glow.
+// Cropped at the hands; the page fades the bottom edge out.
+const CUTOUT = fileURLToPath(new URL('assest/linson-cutout.png', root));
+try {
+  const cm = await sharp(CUTOUT).metadata();
+  // Erase the bit of chair that the cutout kept, left of the sleeve.
+  const chair = `<svg width="${cm.width}" height="${cm.height}" xmlns="http://www.w3.org/2000/svg">
+    <polygon fill="#000" points="0,560 118,560 112,640 94,750 74,900 60,1020 70,1080 74,1180 0,1180"/></svg>`;
+  const cleaned = await sharp(CUTOUT).ensureAlpha()
+    .composite([{ input: Buffer.from(chair), blend: 'dest-out' }]).png().toBuffer();
+  const cropH = Math.round(cm.height * 0.8);
+  const { data, info } = await sharp(cleaned).extract({ left: 0, top: 0, width: cm.width, height: cropH })
+    .resize({ width: 1100 }).raw().toBuffer({ resolveWithObject: true });
+  const lo = [26, 22, 20], hi = [253, 247, 238];
+  for (let i = 0; i < data.length; i += 4) {
+    const l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+    const t = Math.min(1, Math.max(0, Math.pow(l, 1.05) * 1.06 - 0.016));
+    for (let j = 0; j < 3; j++) data[i + j] = Math.round(lo[j] + (hi[j] - lo[j]) * t);
+  }
+  await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .webp({ quality: 84, alphaQuality: 90 }).toFile(fileURLToPath(new URL('hero-person.webp', media)));
+  console.log('hero figure done');
+} catch (e) {
+  console.warn('no cutout (assest/linson-cutout.png), skipping the hero figure:', e.message);
+}
 // About: 4:5, wider frame down to the phone in hand, natural black and white
 await sharp(PHOTO).extract(crop(4 / 5, 0.07)).grayscale().linear(1.08, -6).resize({ width: 1000 })
   .webp({ quality: 82 }).toFile(fileURLToPath(new URL('about-portrait.webp', media)));

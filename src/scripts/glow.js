@@ -46,8 +46,11 @@ void main(){
   // where the glow lives
   float shape;
   if (u_mode < 0.5) {   // hero: a halo behind the portrait (right half on wide screens)
-    float cx = u_res.x > u_res.y * 1.15 ? 0.23 * u_res.x / u_res.y : 0.0;   // portrait centre sits at ~73% of the width
-    shape = smoothstep(0.78, 0.0, length((p - vec2(cx, 0.08)) * vec2(1.05, 0.9)));
+    if (u_res.x > u_res.y * 1.15) {   // wide: figure centre at ~73% of the width
+      shape = smoothstep(0.78, 0.0, length((p - vec2(0.23 * u_res.x / u_res.y, 0.08)) * vec2(1.05, 0.9)));
+    } else {                          // tall (phones): smaller halo low down, behind the figure under the copy
+      shape = smoothstep(0.34, 0.0, length((p - vec2(0.0, -0.2)) * vec2(1.0, 0.85)));
+    }
   }
   else if (u_mode < 1.5) shape = smoothstep(-0.15, 0.85, uv.y) * 0.85 + 0.15;                                  // band: strongest at the top
   else                   shape = smoothstep(0.0, 0.9, 1.0 - abs(uv.x - 0.5) * 1.4) * smoothstep(-0.1, 0.7, uv.y);  // footer
