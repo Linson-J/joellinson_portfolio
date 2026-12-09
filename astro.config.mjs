@@ -7,4 +7,5 @@ export default defineConfig({
   site: site.identity.domain,
   integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
   build: { inlineStylesheets: 'auto' },
+  devToolbar: { enabled: false },
 });
