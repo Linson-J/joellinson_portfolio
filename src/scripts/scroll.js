@@ -13,7 +13,7 @@ export const finePointer = matchMedia('(pointer: fine)').matches;
 
 export let lenis = null;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.09, anchors: { offset: 0 } });
+  lenis = new Lenis({ lerp: 0.075, anchors: { offset: 0 } });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

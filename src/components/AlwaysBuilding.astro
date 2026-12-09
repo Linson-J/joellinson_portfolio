@@ -3,11 +3,12 @@ import site from '../content/site.json';
 import Icon from './Icon.astro';
 import Glow from './Glow.astro';
 import Tagline from './Tagline.astro';
-import { getContributions, getRepoCount, shapeContributions } from '../lib/github.js';
+import { getContributions, getRepoCount, getReleases, shapeContributions } from '../lib/github.js';
 
 const sec = site.sections[4];
 const user = site.identity.githubUser;
-const [data, repos] = await Promise.all([getContributions(user), getRepoCount(user)]);
+const [data, repos, releases] = await Promise.all([getContributions(user), getRepoCount(user), getReleases(user)]);
+const relDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const { weeks, total, longest } = shapeContributions(data);
 const show = (v: number | null, digits: number) => (v == null ? 'X'.repeat(digits) : String(v));
 const fmtDate = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -51,6 +52,34 @@ const lastDay = weeks.at(-1)?.filter(Boolean).at(-1);
         </figcaption>
       </div>
     </figure>
+
+    {releases.length > 0 && (
+      <div class="releases" aria-labelledby="releases-title">
+        <p class="tagline" id="releases-title"><span class="tagline-mark" aria-hidden="true"></span>Releases / download the apps</p>
+        <ul class="rel-grid">
+          {releases.map((r) => (
+            <li class="rel">
+              <div class="rel-top">
+                <span class="rel-badge">{r.assets[0].kind}</span>
+                <span class="rel-tag">{r.tag}</span>
+              </div>
+              <h3 class="h5 rel-title">{r.title}</h3>
+              <p class="small rel-meta">Released {relDate(r.date)}</p>
+              <ul class="rel-assets">
+                {r.assets.map((a) => (
+                  <li><a class="rel-dl" href={a.url} rel="noopener" download>
+                    <span class="rel-dl-name">{a.kind}{a.arch ? ` · ${a.arch}` : ''}</span>
+                    <span class="rel-dl-size">{a.size}</span>
+                    <Icon name="arrow-up-right" size={14} />
+                  </a></li>
+                ))}
+              </ul>
+              <a class="link rel-notes" href={r.url} target="_blank" rel="noopener">Release notes on GitHub</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
 </section>
 
@@ -77,6 +106,31 @@ const lastDay = weeks.at(-1)?.filter(Boolean).at(-1);
   .graph-stat .caps { color: var(--on-dark-2); font-weight: 400; font-size: 11px; }
   .graph-btn { grid-column: 1 / -1; justify-self: start; }
   .graph-btn .btn-label { background: rgba(253, 249, 243, 0.08); }
+
+  .releases { display: grid; gap: 24px; margin-top: 56px; }
+  .rel-grid { display: grid; gap: 16px; }
+  .rel {
+    display: grid; gap: 10px; align-content: start; padding: 22px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,255,255,.4)); border: 1px solid rgba(255,255,255,.8);
+    backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow: 0 16px 40px -20px rgba(147,76,59,.45), inset 0 1px 0 #fff; transition: transform .5s var(--ease-expo), box-shadow .5s;
+  }
+  .rel:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -20px rgba(217,78,31,.5), inset 0 1px 0 #fff; }
+  .rel-top { display: flex; justify-content: space-between; align-items: center; }
+  .rel-badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; background: var(--primary); color: #fff; }
+  .rel-tag { font-size: 12px; color: var(--tagline); font-variant-numeric: tabular-nums; }
+  .rel-title { text-transform: capitalize; }
+  .rel-meta { color: var(--text-2); }
+  .rel-assets { display: grid; gap: 8px; margin-top: 4px; }
+  .rel-dl {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-size: 14px;
+    background: var(--dark); color: var(--on-dark); transition: background .3s, transform .3s var(--ease-expo);
+  }
+  .rel-dl:hover { background: var(--primary); transform: translateX(3px); }
+  .rel-dl-name { flex: 1; } .rel-dl-size { font-size: 12px; opacity: .7; }
+  .rel-notes { font-size: 13px; color: var(--text-2); }
+  @media (min-width: 700px) { .rel-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .rel-grid { grid-template-columns: repeat(3, 1fr); } }
 
   @media (min-width: 900px) {
     .graph-inner { padding: 40px; gap: 32px; }

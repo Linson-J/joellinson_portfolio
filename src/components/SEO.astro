@@ -52,6 +52,15 @@ const graph = {
       publisher: { '@id': `${base}/#person` },
       inLanguage: 'en-IN',
     },
+    {
+      '@type': 'Service',
+      '@id': `${base}/#service`,
+      serviceType: 'Mobile app development',
+      name: 'Flutter mobile app development',
+      description: 'Cross-platform Android and iOS apps built with Flutter, Firebase and Laravel REST APIs.',
+      provider: { '@id': `${base}/#person` },
+      areaServed: ['IN', 'Worldwide'],
+    },
     { '@type': 'ProfilePage', url: `${base}/`, mainEntity: { '@id': `${base}/#person` } },
   ],
 };

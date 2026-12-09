@@ -1,0 +1,124 @@
+---
+// Glass phone mockup that cycles through real app screens, with floating glass feature chips.
+import { Image } from 'astro:assets';
+import Tagline from './Tagline.astro';
+import s1 from '../assets/media/screens/build-01-1.webp';
+import s2 from '../assets/media/screens/build-02-1.webp';
+import s3 from '../assets/media/screens/build-03-2.webp';
+import s4 from '../assets/media/screens/build-04-1.webp';
+import s5 from '../assets/media/screens/build-05-1.webp';
+
+const screens = [
+  { src: s1, alt: 'Food delivery app home screen built with Flutter' },
+  { src: s2, alt: 'Ride booking app with live tracking built with Flutter' },
+  { src: s3, alt: 'Events app with registration and schedules' },
+  { src: s4, alt: 'Community app with member and admin roles' },
+  { src: s5, alt: 'Education app for students and admins' },
+];
+const points = [
+  { t: 'One codebase, two stores', d: 'Flutter apps that ship to Android and iOS with native-smooth 60fps animation.' },
+  { t: 'Real-time & offline-ready', d: 'Firebase, live tracking and push notifications wired to a solid REST backend.' },
+  { t: 'Built to scale', d: 'Clean GetX architecture and Laravel APIs, so features land fast and stay maintainable.' },
+];
+---
+<section class="section mobile is-dark" id="mobile" aria-labelledby="mobile-title">
+  <div class="wrap mobile-grid">
+    <div class="mobile-copy">
+      <Tagline text="Mobile app development" />
+      <h2 id="mobile-title" class="h2" data-reveal="fade">Mobile apps that feel native, shipped end to end.</h2>
+      <p class="body-lg" data-reveal="fade" data-delay="0.1">From first sketch to the Play Store: Flutter front ends, Firebase and Laravel back ends, and the polish in between.</p>
+      <ul class="points">
+        {points.map((p) => <li class="point" data-point><strong>{p.t}</strong><span>{p.d}</span></li>)}
+      </ul>
+    </div>
+
+    <div class="stage" data-stage>
+      <span class="halo" aria-hidden="true"></span>
+      <span class="chip k1" aria-hidden="true">Flutter</span>
+      <span class="chip k2" aria-hidden="true">Firebase</span>
+      <span class="chip k3" aria-hidden="true">REST API</span>
+      <span class="chip k4" aria-hidden="true">60 fps</span>
+      <div class="phone" data-phone>
+        <span class="notch" aria-hidden="true"></span>
+        <div class="screen">
+          {screens.map((s, i) => (
+            <Image src={s.src} alt={s.alt} widths={[320, 480, 640]} sizes="(min-width: 900px) 260px, 60vw" loading="lazy" class={`shot ${i === 0 ? 'is-on' : ''}`} data-shot />
+          ))}
+        </div>
+        <span class="glare" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mobile { overflow: hidden; background: radial-gradient(60% 50% at 75% 40%, rgba(217,78,31,.22), transparent 70%), var(--dark); }
+  .mobile-grid { display: grid; gap: 56px; align-items: center; }
+  .mobile-copy { display: grid; gap: 22px; max-width: 560px; }
+  .points { display: grid; gap: 14px; margin-top: 10px; }
+  .point {
+    display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; font-size: 14px; color: var(--on-dark-2);
+    background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .point strong { color: var(--on-dark); font-weight: 500; font-size: 15px; }
+  .stage { position: relative; display: grid; place-items: center; min-height: 520px; perspective: 1200px; }
+  .halo { position: absolute; width: min(90%, 460px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(240,138,75,.75), rgba(217,78,31,.25) 50%, transparent 70%); filter: blur(30px); animation: halo 7s ease-in-out infinite alternate; }
+  @keyframes halo { to { transform: scale(1.15); opacity: .8; } }
+  .phone {
+    position: relative; width: 250px; aspect-ratio: 9 / 19; border-radius: 40px; padding: 9px; transform-style: preserve-3d; will-change: transform;
+    background: linear-gradient(145deg, rgba(255,255,255,.35), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.5);
+    box-shadow: 0 40px 90px -20px rgba(0,0,0,.8), 0 0 80px rgba(240,138,75,.35), inset 0 1px 0 rgba(255,255,255,.6);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #000; }
+  .screen :global(.shot) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .9s var(--ease-out), transform 1.4s var(--ease-expo); }
+  .screen :global(.shot.is-on) { opacity: 1; transform: scale(1); }
+  .notch { position: absolute; top: 17px; left: 50%; width: 72px; height: 20px; margin-left: -36px; border-radius: 99px; background: #000; z-index: 3; }
+  .glare { position: absolute; inset: 9px; border-radius: 32px; pointer-events: none; z-index: 2; background: linear-gradient(115deg, rgba(255,255,255,.28), transparent 38%); }
+  .chip {
+    position: absolute; z-index: 3; padding: 9px 16px; border-radius: 999px; font-size: 13px; color: var(--on-dark);
+    background: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.38);
+    backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 14px 40px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5); animation: floaty 7s ease-in-out infinite alternate;
+  }
+  .k1 { left: 0; top: 6%; } .k2 { right: 0; top: 24%; animation-delay: -2s; } .k3 { left: 0; bottom: 6%; animation-delay: -4s; } .k4 { right: 2%; bottom: 4%; animation-delay: -1s; }
+  @media (min-width: 900px) {
+    .k1 { left: 6%; top: 16%; } .k2 { right: 4%; top: 30%; } .k3 { left: 2%; bottom: 24%; } .k4 { right: 10%; bottom: 12%; }
+    .mobile-grid { grid-template-columns: 1fr 1fr; gap: 80px; }
+    .phone { width: 290px; }
+    .stage { min-height: 640px; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduce } from '../scripts/scroll.js';
+  const shots = [...document.querySelectorAll<HTMLElement>('[data-shot]')];
+  let i = 0;
+  if (shots.length > 1 && !reduce) {
+    setInterval(() => {
+      shots[i].classList.remove('is-on');
+      i = (i + 1) % shots.length;
+      shots[i].classList.add('is-on');
+    }, 2800);
+  }
+  const phone = document.querySelector('[data-phone]');
+  if (phone && !reduce) {
+    // One-way entrance (does not replay or reverse)...
+    gsap.from(phone, { y: 140, rotateY: -35, rotateX: 12, opacity: 0, duration: 1.6, ease: 'expo.out',
+      scrollTrigger: { trigger: '[data-stage]', start: 'top 80%', once: true } });
+    gsap.from('[data-point]', { x: -30, opacity: 0, duration: 1, stagger: 0.12, ease: 'expo.out',
+      scrollTrigger: { trigger: '.points', start: 'top 85%', once: true } });
+    // ...then a gentle scroll-linked drift for depth.
+    gsap.to('[data-stage]', { yPercent: -6, ease: 'none',
+      scrollTrigger: { trigger: '#mobile', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+    const stage = document.querySelector('[data-stage]');
+    stage?.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      gsap.to(phone, { rotateY: x * 22, rotateX: -y * 14, duration: 0.8, ease: 'power3.out', overwrite: 'auto' });
+    });
+    stage?.addEventListener('pointerleave', () => gsap.to(phone, { rotateY: 0, rotateX: 0, duration: 1.2, ease: 'expo.out', overwrite: 'auto' }));
+  }
+</script>

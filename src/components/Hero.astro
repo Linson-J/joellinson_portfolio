@@ -3,16 +3,24 @@ import { Image } from 'astro:assets';
 import site from '../content/site.json';
 import Glow from './Glow.astro';
 import Button from './Button.astro';
-import person from '../assets/media/hero-person.webp';
-import { getImage } from 'astro:assets';
+import person from '../assets/media/hero-circle.webp';
 
 const { hero } = site;
 const sec = site.sections[0];
 // Same image as a CSS mask, so the orange rim light only falls on the figure.
-const personMask = await getImage({ src: person, width: 800, format: 'webp' });
+
 ---
 <section class="hero is-dark" id={sec.id} aria-labelledby="hero-title">
   <Glow variant="hero" intensity={1.05} />
+  <!-- Glassmorphism backdrop: drifting frosted shapes + colour blobs -->
+  <div class="hero-glass" aria-hidden="true" data-hero-glass>
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <span class="pane p1" data-depth="30"></span>
+    <span class="pane p2" data-depth="55"></span>
+    <span class="pane p3" data-depth="20"></span>
+    <span class="ring r1" data-depth="40"></span>
+    <span class="ring r2" data-depth="15"></span>
+  </div>
 
 
   <div class="hero-inner">
@@ -29,17 +37,21 @@ const personMask = await getImage({ src: person, width: 800, format: 'webp' });
       </ul>
     </div>
 
-    <!-- You, cut out of the photo's background, standing in the orange glow. -->
-    <figure class="hero-person" data-hero-person data-reveal="fade" data-onload data-delay="0.2" style={`--mask:url(${personMask.src})`}>
-      <Image
-        src={person}
-        alt={hero.portraitAlt}
-        widths={[480, 800, 1100]}
-        sizes="(min-width: 900px) 34vw, 90vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-      <span class="hero-person-rim" aria-hidden="true"></span>
+    <!-- Circular portrait inside layered glass rings, with orbiting glass chips. -->
+    <figure class="hero-person" data-hero-person data-reveal="fade" data-onload data-delay="0.2">
+      <span class="orbit o1" aria-hidden="true"></span>
+      <span class="orbit o2" aria-hidden="true"></span>
+      <svg class="spin-text" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="circ" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
+        <text><textPath href="#circ" startOffset="0">FLUTTER · DART · FIREBASE · GETX · LARAVEL · REST API · </textPath></text>
+      </svg>
+      <div class="disc">
+        <Image src={person} alt={hero.portraitAlt} widths={[480, 800, 1000]} sizes="(min-width: 900px) 34vw, 80vw" loading="eager" fetchpriority="high" />
+        <span class="disc-shine" aria-hidden="true"></span>
+      </div>
+      <span class="chip c1" aria-hidden="true"><i class="dot"></i>Available for work</span>
+      <span class="chip c2" aria-hidden="true">{`</>`} Clean code</span>
+      <span class="chip c3" aria-hidden="true">★ Pro delivery</span>
     </figure>
 
     <ul class="hero-highlights" data-reveal="fade" data-onload data-delay="0.75">
@@ -52,6 +64,28 @@ const personMask = await getImage({ src: person, width: 800, format: 'webp' });
 
 <style>
   .hero { position: relative; min-height: 100svh; overflow: hidden; display: flex; }
+  .hero-glass { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .7; mix-blend-mode: screen; animation: blobmove 16s ease-in-out infinite alternate; }
+  .b1 { width: 42vmax; height: 42vmax; right: 2%; top: 5%; background: radial-gradient(circle, #f08a4b, transparent 65%); }
+  .b2 { width: 34vmax; height: 34vmax; right: 28%; bottom: -12%; background: radial-gradient(circle, #d94e1f, transparent 65%); animation-delay: -6s; }
+  .b3 { width: 26vmax; height: 26vmax; left: -6%; top: 8%; background: radial-gradient(circle, rgba(255,210,122,.7), transparent 65%); animation-delay: -10s; }
+  @keyframes blobmove { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(-6vmax,4vmax) scale(1.2); } 100% { transform: translate(4vmax,-5vmax) scale(.92); } }
+  .pane, .ring { position: absolute; will-change: transform; animation: floaty 9s ease-in-out infinite alternate; }
+  .pane {
+    border-radius: 28px; border: 1px solid rgba(255,255,255,.28);
+    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.04));
+    backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .p1 { width: 17vmax; height: 22vmax; right: 6%; top: 14%; --r: 12deg; }
+  .p2 { width: 13vmax; height: 13vmax; right: 36%; top: 52%; border-radius: 50%; animation-delay: -3s; }
+  .p3 { width: 10vmax; height: 15vmax; right: 1%; bottom: 8%; --r: -14deg; animation-delay: -5s; }
+  .ring { border-radius: 50%; border: 1px solid rgba(255,200,150,.35); animation-duration: 14s; }
+  .r1 { width: 30vmax; height: 30vmax; right: 3%; top: 6%; }
+  .r2 { width: 20vmax; height: 20vmax; right: 24%; top: 30%; animation-delay: -6s; }
+  @keyframes floaty { 0% { translate: 0 0; rotate: var(--r,0deg); } 100% { translate: 0 -26px; rotate: calc(var(--r,0deg) + 6deg); } }
+  @media (max-width: 899px) { .pane { opacity: .6; } .p1 { right: -4%; } }
+
   .hero-inner {
     position: relative; z-index: 2; width: 100%; max-width: 1500px; margin: 0 auto;
     padding: 110px var(--pad) 32px; display: grid; gap: 40px; align-content: space-between;
@@ -63,19 +97,34 @@ const personMask = await getImage({ src: person, width: 800, format: 'webp' });
   .hero-intro-link { color: var(--on-dark-2); }
   .hero-tags { margin-top: 4px; }
 
-  /* The figure: no frame. Its bottom dissolves into the dark, and an orange rim light
-     (masked to the figure's own shape) ties it to the glow behind. */
-  .hero-person {
-    position: relative; margin: 0 auto -32px; width: min(100%, 420px); aspect-ratio: 941 / 1338;
-    pointer-events: none; will-change: transform;
-    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 24%); mask-image: linear-gradient(to top, transparent 0, #000 24%);
+  /* Circular portrait */
+  .hero-person { position: relative; margin: 0 auto; width: min(86vw, 440px); aspect-ratio: 1; will-change: transform; display: grid; place-items: center; }
+  .disc {
+    position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; z-index: 2;
+    border: 1px solid rgba(255,255,255,.5);
+    box-shadow: 0 0 0 10px rgba(255,255,255,.08), 0 0 0 11px rgba(255,255,255,.25), 0 0 90px rgba(240,138,75,.55), 0 30px 80px -20px rgba(0,0,0,.7);
+    animation: breathe 6s ease-in-out infinite alternate;
   }
-  .hero-person :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .hero-person-rim {
-    position: absolute; inset: 0; mix-blend-mode: overlay;
-    background: linear-gradient(250deg, rgba(240, 138, 75, 0.85), rgba(217, 78, 31, 0.35) 30%, transparent 58%);
-    -webkit-mask: var(--mask) center / 100% 100% no-repeat; mask: var(--mask) center / 100% 100% no-repeat;
+  .disc :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.15) contrast(1.05); }
+  .disc-shine { position: absolute; inset: 0; background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); background-size: 250% 100%; animation: shine 5s ease-in-out infinite; mix-blend-mode: overlay; }
+  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(200deg, rgba(240,138,75,.28), transparent 50%); mix-blend-mode: soft-light; }
+  @keyframes breathe { to { transform: scale(1.03); } }
+  @keyframes shine { 0% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+  .orbit { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: radial-gradient(circle, transparent 60%, rgba(240,138,75,.12)); backdrop-filter: blur(3px); }
+  .o1 { inset: 0; animation: spin 40s linear infinite; border-style: dashed; }
+  .o2 { inset: 7%; border-color: rgba(255,200,150,.35); }
+  .spin-text { position: absolute; inset: -4%; width: 108%; height: 108%; animation: spin 30s linear infinite reverse; z-index: 1; }
+  .spin-text text { fill: rgba(253,249,243,.75); font: 500 8.6px var(--sans); letter-spacing: .22em; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chip {
+    position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
+    font-size: 13px; color: var(--on-dark); white-space: nowrap;
+    background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 14px 40px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5);
+    animation: floaty 7s ease-in-out infinite alternate;
   }
+  .c1 { left: -4%; top: 14%; } .c2 { right: -6%; top: 40%; animation-delay: -2s; } .c3 { left: 6%; bottom: 8%; animation-delay: -4s; }
 
   .hero-highlights { display: grid; grid-template-columns: 1fr; gap: 14px; font-size: 14px; }
   .hero-highlights li { display: grid; gap: 2px; padding-left: 16px; border-left: 1px solid var(--line-dark); }
@@ -92,7 +141,7 @@ const personMask = await getImage({ src: person, width: 800, format: 'webp' });
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-rows: 1fr auto; column-gap: var(--gutter);
     }
     .hero-copy { align-self: center; }
-    .hero-person { grid-column: 2; grid-row: 1 / span 2; align-self: end; justify-self: end; width: auto; height: min(80svh, 900px); margin: 0 2vw -40px 0; }
+    .hero-person { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center; width: min(40vw, 62svh, 560px); margin: 0; }
     .hero-highlights { grid-column: 1; }
   }
 </style>
@@ -102,6 +151,13 @@ const personMask = await getImage({ src: person, width: 800, format: 'webp' });
 
   // Scrolling down: the figure sinks a little slower than the page (depth) and the copy lifts.
   if (!reduce) {
+    // Glass panes follow the mouse at different depths.
+    const layers = document.querySelectorAll('[data-hero-glass] [data-depth]');
+    const hero = document.querySelector('.hero');
+    hero?.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      layers.forEach((l) => { const d = Number(l.dataset.depth); gsap.to(l, { x: nx * d, y: ny * d, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
+    });
     gsap.to('[data-hero-person]', {
       yPercent: 10, scale: 1.04, ease: 'none', transformOrigin: '50% 100%',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
