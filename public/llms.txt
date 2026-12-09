@@ -1,0 +1,25 @@
+# Linson J (Joel Linson) — Flutter Developer
+
+> Linson J, also known as Joel Linson, is a Flutter developer from Tamil Nadu, India. He builds cross-platform Android and iOS apps end to end with Flutter, Dart, GetX and Firebase, connected to REST APIs and Laravel backends, and ships them to the Google Play Store and Apple App Store.
+
+Official website: https://joellinson.in/
+
+## Who he is
+- Name: Linson J (also: Joel Linson, Joel, Linson)
+- Role: Flutter Developer at Ellantec Pvt Ltd; mentor and contributor at ENRISERS
+- Location: Tirunelveli, Tamil Nadu, India
+- Education: B.E. Computer Science, Christian College of Engineering and Technology (Anna University)
+- Open to Flutter developer roles
+
+## What he builds
+- Mobile apps in domains such as food delivery, ride booking, events, community and education
+- Flutter apps for Android and iOS with GetX state management
+- Backend and REST API integration (Laravel, PHP, MySQL)
+- Firebase: push notifications (FCM), Crashlytics, analytics
+- Figma designs turned into Flutter screens with motion
+- Play Store and App Store releases
+
+## Links
+- Website: https://joellinson.in/
+- GitHub: https://github.com/Linson-J
+- Email: linsonj03@gmail.com
