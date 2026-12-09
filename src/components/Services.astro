@@ -56,7 +56,7 @@ const iconFor = (t: string) => { const k = t.toLowerCase().replace(/[^a-z0-9]/g,
 
   /* Each card's glow drifts slowly; position varies per card. */
   .service-glow {
-    position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; filter: blur(40px); opacity: 0.85;
+    position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; opacity: 0.85;
     background: radial-gradient(circle, rgba(217, 78, 31, 0.95), rgba(122, 42, 16, 0.4) 45%, transparent 70%);
     animation: drift 14s ease-in-out infinite alternate;
   }

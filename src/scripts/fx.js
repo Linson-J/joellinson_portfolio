@@ -92,9 +92,6 @@ if (!noMotion) {
   G.to('.hero .pane, .hero .ring', { yPercent: (i) => -30 - i * 25, ease: 'none', scrollTrigger: heroTrig });
   G.to('.hero .blob', { yPercent: 40, scale: 1.3, ease: 'none', scrollTrigger: heroTrig });
 
-  // 5. Page aurora shifts hue as you travel down
-  G.to('body', { '--hue': 40, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1 } });
-
   // 6. Dark sections open once with a rounded glass lip
   document.querySelectorAll('.statement, .manifesto').forEach((el) => {
     G.fromTo(el, { clipPath: 'inset(4% 3% 0% 3% round 40px)' }, {
@@ -129,3 +126,8 @@ if (!noMotion) {
     document.body.appendChild(nav);
   }
 }
+
+// Start fetching every lazy image as soon as the page is idle so photos are ready before you scroll to them.
+const warm = () => document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; img.decode?.().catch(() => {}); });
+if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
+else setTimeout(warm, 1500);

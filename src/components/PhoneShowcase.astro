@@ -64,7 +64,7 @@ const points = [
   }
   .point strong { color: var(--on-dark); font-weight: 500; font-size: 15px; }
   .stage { position: relative; display: grid; place-items: center; min-height: 520px; perspective: 1200px; }
-  .halo { position: absolute; width: min(90%, 460px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(240,138,75,.75), rgba(217,78,31,.25) 50%, transparent 70%); filter: blur(30px); animation: halo 7s ease-in-out infinite alternate; }
+  .halo { position: absolute; width: min(90%, 460px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(240,138,75,.75), rgba(217,78,31,.25) 50%, transparent 70%); animation: halo 7s ease-in-out infinite alternate; }
   @keyframes halo { to { transform: scale(1.15); opacity: .8; } }
   .phone {
     position: relative; width: 250px; aspect-ratio: 9 / 19; border-radius: 40px; padding: 9px; transform-style: preserve-3d; will-change: transform;
