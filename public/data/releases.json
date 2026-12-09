@@ -1,0 +1,69 @@
+[
+  {
+    "repo": "amen-bible-college-app",
+    "title": "amen bible college app",
+    "tag": "v1.0.0",
+    "date": "2026-11-05T12:09:20Z",
+    "url": "https://github.com/Linson-J/amen-bible-college-app/releases/tag/v1.0.0",
+    "assets": [
+      {
+        "name": "app-arm64-v8a-release.apk",
+        "url": "https://github.com/Linson-J/amen-bible-college-app/releases/download/v1.0.0/app-arm64-v8a-release.apk",
+        "kind": "Android",
+        "arch": "arm64",
+        "size": "25.3 MB",
+        "downloads": 1
+      },
+      {
+        "name": "app-armeabi-v7a-release.apk",
+        "url": "https://github.com/Linson-J/amen-bible-college-app/releases/download/v1.0.0/app-armeabi-v7a-release.apk",
+        "kind": "Android",
+        "arch": "arm32",
+        "size": "22.6 MB",
+        "downloads": 1
+      },
+      {
+        "name": "app-x86_64-release.apk",
+        "url": "https://github.com/Linson-J/amen-bible-college-app/releases/download/v1.0.0/app-x86_64-release.apk",
+        "kind": "Android",
+        "arch": "x86_64",
+        "size": "26.7 MB",
+        "downloads": 1
+      }
+    ]
+  },
+  {
+    "repo": "expense_tracker_with_g_sheet",
+    "title": "expense tracker with g sheet",
+    "tag": "v1.0.0",
+    "date": "2026-10-29T18:44:59Z",
+    "url": "https://github.com/Linson-J/expense_tracker_with_g_sheet/releases/tag/v1.0.0",
+    "assets": [
+      {
+        "name": "app-release.apk",
+        "url": "https://github.com/Linson-J/expense_tracker_with_g_sheet/releases/download/v1.0.0/app-release.apk",
+        "kind": "Android",
+        "arch": "",
+        "size": "21.8 MB",
+        "downloads": 2
+      }
+    ]
+  },
+  {
+    "repo": "ezra-bible-network",
+    "title": "ezra bible network",
+    "tag": "v1.0.0",
+    "date": "2026-10-17T15:48:48Z",
+    "url": "https://github.com/Linson-J/ezra-bible-network/releases/tag/v1.0.0",
+    "assets": [
+      {
+        "name": "Ezra-Bible-Network-v1.0.0.apk",
+        "url": "https://github.com/Linson-J/ezra-bible-network/releases/download/v1.0.0/Ezra-Bible-Network-v1.0.0.apk",
+        "kind": "Android",
+        "arch": "",
+        "size": "61.5 MB",
+        "downloads": 0
+      }
+    ]
+  }
+]
