@@ -1,7 +1,11 @@
 {
   "identity": {
     "name": "Linson J",
-    "alternateName": "Joel",
+    "alternateName": [
+      "Joel Linson",
+      "Joel",
+      "Linson Joel"
+    ],
     "firstName": "Linson",
     "lastName": "J",
     "role": "Flutter Developer",
@@ -12,13 +16,13 @@
     "github": "https://github.com/Linson-J",
     "linkedin": "https://www.linkedin.com/in/your-profile",
     "instagram": "",
-    "domain": "https://yourdomain.com",
+    "domain": "https://joellinson.in",
     "googleSiteVerification": ""
   },
   "seo": {
-    "title": "Linson J — Flutter Developer in Tamil Nadu",
-    "description": "Linson J is a Flutter developer from Tamil Nadu, India, building cross-platform mobile apps with Flutter, GetX and Firebase, backed by REST APIs and Laravel.",
-    "ogTitle": "Linson J — Flutter Developer",
+    "title": "Linson J (Joel Linson) — Flutter Developer in Tamil Nadu, India",
+    "description": "Linson J (Joel Linson) is a Flutter developer from Tamil Nadu, India, building cross-platform Android and iOS apps with Flutter, GetX and Firebase, backed by REST APIs and Laravel.",
+    "ogTitle": "Linson J (Joel Linson) — Flutter Developer",
     "ogDescription": "I build mobile apps, end to end.",
     "ogImageAlt": "Linson J, Flutter Developer",
     "knowsAbout": [
@@ -30,7 +34,10 @@
       "Laravel",
       "PHP",
       "MySQL",
-      "Mobile app development"
+      "Mobile app development",
+      "Android app development",
+      "iOS app development",
+      "Cross-platform app development"
     ]
   },
   "sections": [
