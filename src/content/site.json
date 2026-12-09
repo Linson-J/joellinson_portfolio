@@ -1,24 +1,28 @@
 {
   "identity": {
     "name": "Linson J",
-    "alternateName": "Joel",
+    "alternateName": [
+      "Joel Linson",
+      "Joel",
+      "Linson Joel"
+    ],
     "firstName": "Linson",
     "lastName": "J",
     "role": "Flutter Developer",
     "region": "Tamil Nadu",
     "country": "IN",
-    "email": "you@yourdomain.com",
+    "email": "linsonj03@gmail.com",
     "githubUser": "Linson-J",
     "github": "https://github.com/Linson-J",
     "linkedin": "https://www.linkedin.com/in/your-profile",
     "instagram": "",
-    "domain": "https://yourdomain.com",
+    "domain": "https://joellinson.in",
     "googleSiteVerification": ""
   },
   "seo": {
-    "title": "Linson J — Flutter Developer in Tamil Nadu",
-    "description": "Linson J is a Flutter developer from Tamil Nadu, India, building cross-platform mobile apps with Flutter, GetX and Firebase, backed by REST APIs and Laravel.",
-    "ogTitle": "Linson J — Flutter Developer",
+    "title": "Linson J (Joel Linson) — Flutter Developer in Tamil Nadu, India",
+    "description": "Linson J (Joel Linson) is a Flutter developer from Tamil Nadu, India, building cross-platform Android and iOS apps with Flutter, GetX and Firebase, backed by REST APIs and Laravel.",
+    "ogTitle": "Linson J (Joel Linson) — Flutter Developer",
     "ogDescription": "I build mobile apps, end to end.",
     "ogImageAlt": "Linson J, Flutter Developer",
     "knowsAbout": [
@@ -30,7 +34,10 @@
       "Laravel",
       "PHP",
       "MySQL",
-      "Mobile app development"
+      "Mobile app development",
+      "Android app development",
+      "iOS app development",
+      "Cross-platform app development"
     ]
   },
   "sections": [
@@ -327,7 +334,7 @@
     "caption": "Tirunelveli, 2026",
     "portraitAlt": "Linson J sitting on a chair with his phone in his hands",
     "portraitLoop": "",
-    "statement": "I'm a Flutter developer from Tamil Nadu. I studied Computer Science at Christian College of Engineering and Technology, and I've spent my time since then building **apps people actually use** — food delivery, ride booking, events, communities. I like the whole picture: the screen, the API behind it, and the **small details that make an app feel finished**. I also mentor newer developers at ENRISERS, because explaining something is the best way to really learn it.",
+    "statement": "I'm Linson J, also known as Joel Linson — a Flutter developer from Tamil Nadu, India. I studied Computer Science at Christian College of Engineering and Technology, and I've spent my time since then building **apps people actually use** — food delivery, ride booking, events, communities. I like the whole picture: the screen, the API behind it, and the **small details that make an app feel finished**. I also mentor newer developers at ENRISERS, because explaining something is the best way to really learn it.",
     "experience": [
       "Flutter Developer — Ellantec Pvt Ltd — XXXX–now",
       "Mentor & contributor — ENRISERS — XXXX–now"
@@ -357,7 +364,7 @@
     "showBadge": true
   },
   "footer": {
-    "left": "Linson J — Flutter Developer",
+    "left": "Linson J (Joel Linson) — Flutter Developer",
     "middle": "Screen to server",
     "year": "2026",
     "columns": [
